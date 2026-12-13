@@ -1,6 +1,6 @@
 # Shadow of Mandalore
 
-Server source for Shadow of Mandalore, a Star Wars Galaxies community server based on SWGEmu Core3. This snapshot reflects the deployed server and gameplay scripts on December 13, 2026.
+This repository contains the server source and [website](website/) for Shadow of Mandalore, a Star Wars Galaxies community server based on SWGEmu Core3. The server source is a snapshot from December 13, 2026.
 
 ## Explore the code
 
@@ -13,6 +13,19 @@ Server source for Shadow of Mandalore, a Star Wars Galaxies community server bas
 | Schema and reference data | [SQL](MMOCoreORB/sql) |
 | Engine3 and IDL compiler | [Engine3](MMOCoreORB/utils/engine3) |
 | Selected regression checks | [Tests](MMOCoreORB/tests) |
+| GitHub Pages site and patch notes | [Website](website/) and [updates](website/updates.html) |
+
+## Website
+
+The [live site](https://vlusbountyhunters.github.io/) is published from the [GitHub Pages repository](https://github.com/vlusbountyhunters/vlusbountyhunters.github.io). Its main branch and commit history were imported under `website/` with Git subtree. Changes here do not publish automatically.
+
+Preview the site locally from the repository root with `python3 -m http.server 8000 --bind 127.0.0.1 --directory website`, then open [the local homepage](http://127.0.0.1:8000/). For the current installer, use the [live download page](https://vlusbountyhunters.github.io/download.html).
+
+To bring later Pages changes into this repository, run the following on a clean branch and review the merge.
+
+```sh
+git subtree pull --prefix=website https://github.com/vlusbountyhunters/vlusbountyhunters.github.io.git main
+```
 
 ## Building on Linux
 
@@ -35,7 +48,7 @@ python3 MMOCoreORB/tests/test_veteran_reward_milestone_guard.py
 
 The working directory is `MMOCoreORB/bin`. Copy [config.lua.example](MMOCoreORB/bin/conf/config.lua.example) to `conf/config.lua` there. Supply the environment variables listed in the template and configure your own ordered TRE list, galaxy settings and local services. Keep credentials and local overrides outside Git.
 
-**Use an empty, isolated database.** Review the SQL before importing it. The historical schema scripts contain table drops and reference data. Production databases, account records, custom game archives, client files, service configuration and deployment tools are excluded. Running the full custom world requires compatible game data beyond this source snapshot.
+**Use an empty, isolated database.** Review the SQL before importing it. The historical schema scripts contain table drops and reference data. The server snapshot excludes production databases, account records, custom game archives, client files, service configuration and deployment tools. Running the full custom world requires compatible game data beyond this source snapshot.
 
 ## Source and attribution
 
