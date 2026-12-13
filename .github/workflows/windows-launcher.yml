@@ -19,8 +19,8 @@ jobs:
     env:
       DRAFT_ID: '480153260'
       DRAFT_TAG: som-launcher-2026.12.13.1-staging
-      KIT_ID: '874148890'
-      KIT_SHA256: 6f0f84c93c7a26109b9cd480e0f86858b077e18dc7b5a73aea5a1878fd079c82
+      KIT_ID: '874154194'
+      KIT_SHA256: 7d45a3dbb459cea5278131aa85f653f04dccc1460b50ffd37d7ca8361ab0ee2b
     steps:
       - name: Verify draft and pinned installer inputs
         env:
