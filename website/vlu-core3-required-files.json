@@ -1,0 +1,100 @@
+{
+  "files": [
+    {
+      "path": "talon_patch_05.tre",
+      "url": "https://swgreturns.com/patches/core3/get.php?f=talon_patch_05.tre",
+      "sha256": "952bd2b9eb9aa1247fd436417f7764e979039a95b74d94b656ecaa1a27e0204a",
+      "size": 4367
+    },
+    {
+      "path": "swgemu_live.cfg",
+      "url": "https://swgreturns.com/patches/core3/get.php?f=swgemu_live.cfg",
+      "sha256": "194b3ede848f7c8bfbc25689e811f63b93bde8a7c7a546baa63954e74fa3650e",
+      "size": 2761
+    },
+    {
+      "path": "swgemu_login.cfg",
+      "url": "https://swgreturns.com/patches/core3/get.php?f=swgemu_login.cfg",
+      "sha256": "67712485a3e740f87c48060f2b604988e2eb13b75bcb22112d56a7406b083739",
+      "size": 85
+    },
+    {
+      "path": "swgemu.cfg",
+      "url": "https://swgreturns.com/patches/core3/get.php?f=swgemu.cfg",
+      "sha256": "af6dfdfdf1df46f0172341e589abd90e62e945fc0ab64e60eede73b9e6d52206",
+      "size": 199
+    },
+    {
+      "path": "talon_patch_remaining_carbines_01.tre",
+      "url": "https://swgreturns.com/patches/core3/get.php?f=talon_patch_remaining_carbines_01.tre",
+      "sha256": "d900c20aaab11529606c68a0ea323acf175254b78c517400f721c3166a89d684",
+      "size": 3952
+    },
+    {
+      "path": "talon_patch_dc15_01.tre",
+      "url": "https://swgreturns.com/patches/core3/get.php?f=talon_patch_dc15_01.tre",
+      "sha256": "bfcecf1df5916039d956f7c93b83a665ded4e7b113eab0d05fdc6979a4e33c65",
+      "size": 188723
+    },
+    {
+      "path": "talon_patch_bothan_01.tre",
+      "url": "https://swgreturns.com/patches/core3/get.php?f=talon_patch_bothan_01.tre",
+      "sha256": "73365c7b51b7294f138967791ed095be2ff65771dccf4fbe4c18361844dced16",
+      "size": 94288
+    },
+    {
+      "path": "talon_patch_vlu_rifle.tre",
+      "url": "https://swgreturns.com/patches/core3/get.php?f=talon_patch_vlu_rifle.tre",
+      "sha256": "f806446f00e582df78effa7db51ba69813144782b94513f4f148007c3737e6df",
+      "size": 8641
+    },
+    {
+      "path": "talon_patch_07.tre",
+      "url": "https://swgreturns.com/patches/core3/get.php?f=talon_patch_07.tre",
+      "sha256": "011bc055c44abb16c3d147bb6241f3725a22335321f589ee1af944323a5bc0ab",
+      "size": 805
+    },
+    {
+      "path": "talon_patch_mandalore_terrain.tre",
+      "url": "https://swgreturns.com/patches/core3/get.php?f=talon_patch_mandalore_terrain.tre",
+      "sha256": "d3610454392efa093c4d33f6f47288edf0c33dc0915883f162eb63a510f23cb7",
+      "size": 333522
+    },
+    {
+      "path": "talon_patch_new_planets_terrain.tre",
+      "url": "https://swgreturns.com/patches/core3/get.php?f=talon_patch_new_planets_terrain.tre",
+      "sha256": "9180533eb56b881d03b795bcdbea9c43102b09a9c1418afae97200228e581e47",
+      "size": 5543325
+    },
+    {
+      "path": "talon_patch_travel_fares.tre",
+      "url": "https://swgreturns.com/patches/core3/get.php?f=talon_patch_travel_fares.tre",
+      "sha256": "0cf6f7c5c213e391193c696646629514e4e0fa25caca4c3eeacc58718a810efc",
+      "size": 1674
+    },
+    {
+      "path": "talon_patch_planets_01.tre",
+      "url": "https://swgreturns.com/patches/core3/get.php?f=talon_patch_planets_01.tre",
+      "sha256": "f4162d4ddec4c11e083ec637c020b2031c11fd4a2d57d3b3e3c658bdd0a98f80",
+      "size": 2374308
+    },
+    {
+      "path": "talon_patch_nge_guns_all_01.tre",
+      "url": "https://swgreturns.com/patches/core3/get.php?f=talon_patch_nge_guns_all_01.tre",
+      "sha256": "19aa4be76e8a433adf0827994ca1fb2a65caf12a7b922f856620a0ef3095710f",
+      "size": 32640
+    },
+    {
+      "path": "talon_patch_stap_01.tre",
+      "url": "https://swgreturns.com/patches/core3/get.php?f=talon_patch_stap_01.tre",
+      "sha256": "37c4a76f4da847db55a48869c1d02785358b981e17e1dcba85e7ecae77be2495",
+      "size": 2701651
+    },
+    {
+      "path": "talon_patch_charric_tc22_fix_01.tre",
+      "url": "https://swgreturns.com/patches/core3/get.php?f=talon_patch_charric_tc22_fix_01.tre",
+      "sha256": "3616ab24967505d1d854006cf91a5ca4cdf8ddb748223f1a3deb32455d438b7e",
+      "size": 1093058
+    }
+  ]
+}
