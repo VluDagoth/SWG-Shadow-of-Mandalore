@@ -1,0 +1,94 @@
+name: Windows launcher verification
+on:
+  workflow_dispatch:
+
+permissions: {}
+concurrency: som-launcher-staging
+
+jobs:
+  verify:
+    if: github.repository == 'VluDagoth/SWG-Shadow-of-Mandalore' && github.ref == 'refs/heads/main'
+    runs-on: windows-2022
+    timeout-minutes: 20
+    # Draft release access requires write permission. Never publish from this job.
+    permissions:
+      contents: write
+    defaults:
+      run:
+        shell: python {0}
+    env:
+      DRAFT_ID: '480153260'
+      DRAFT_TAG: som-launcher-2026.12.13.1-staging
+      KIT_ID: '873397227'
+      KIT_SHA256: d76b4589801364593170f8ef3d26c7409c022fdff53156660aa81591e4d81103
+    steps:
+      - name: Verify draft and pinned installer inputs
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          import hashlib, json, os, pathlib, subprocess, zipfile
+          e = os.environ
+          api = 'repos/' + e['GITHUB_REPOSITORY'] + '/releases/'
+          draft = json.loads(subprocess.check_output(['gh', 'api', api + e['DRAFT_ID']]))
+          if not draft['draft'] or draft['tag_name'] != e['DRAFT_TAG']:
+              raise SystemExit('Expected a staging draft')
+          if not any(str(a['id']) == e['KIT_ID'] and a['digest'] == 'sha256:' + e['KIT_SHA256'] for a in draft['assets']):
+              raise SystemExit('Unexpected build input')
+          z = pathlib.Path(os.environ['RUNNER_TEMP']) / 'kit.zip'
+          with z.open('xb') as f:
+              subprocess.run(['gh', 'api', api + 'assets/' + e['KIT_ID'], '-H', 'Accept: application/octet-stream'], stdout=f, check=True)
+          with z.open('rb') as f:
+              if hashlib.file_digest(f, 'sha256').hexdigest() != e['KIT_SHA256']:
+                  raise SystemExit('Input integrity check failed')
+          with zipfile.ZipFile(z) as package:
+              package.extractall('kit')
+
+      - name: Test rollback, upgrade, repair, removal and fresh install
+        run: |
+          import pathlib, subprocess
+          p = subprocess.run(['powershell.exe', '-NoProfile', '-NonInteractive', '-File', 'windows-installer/test-client.ps1'],
+                             cwd='kit', stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+          if p.returncode or b'Passed install, forced rollback' not in p.stdout:
+              pathlib.Path('failure.txt').write_bytes(p.stdout[-24000:])
+              raise SystemExit('MSI acceptance failed')
+
+      - name: Package unsigned candidate
+        run: |
+          import os, pathlib, subprocess
+          p = subprocess.run(['powershell.exe', '-NoProfile', '-NonInteractive', '-File', 'windows-installer/build.ps1', '-Production', '-Revision', '1'],
+                             cwd='kit', stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+          if p.returncode:
+              pathlib.Path('failure.txt').write_bytes(p.stdout[-24000:])
+              raise SystemExit('Packaging failed')
+          exe = pathlib.Path('kit/artifacts/msi-som-release-r1/SWG_SOM_launcher_20261213_r1.exe')
+          if not 0 < exe.stat().st_size < 128 * 1024**2:
+              raise SystemExit('Unexpected installer size')
+          exe.rename('SoM-x64-unsigned-' + os.environ['GITHUB_RUN_ID'] + '.exe')
+
+      - name: Save results exclusively to the staging draft
+        if: success() || failure()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RESULT: ${{ job.status }}
+        run: |
+          import hashlib, json, os, pathlib, subprocess
+          e = os.environ
+          run = e['GITHUB_RUN_ID'] + '-' + e['GITHUB_RUN_ATTEMPT']
+          if e['RESULT'] == 'success':
+              result = pathlib.Path('SoM-x64-unsigned-' + e['GITHUB_RUN_ID'] + '.exe')
+          elif pathlib.Path('failure.txt').is_file():
+              result = pathlib.Path('failure.txt').rename('launcher-test-' + run + '.txt')
+          else:
+              raise SystemExit('No result to save')
+          with result.open('rb') as f:
+              sha = hashlib.file_digest(f, 'sha256').hexdigest()
+          def read_draft():
+              path = 'repos/' + e['GITHUB_REPOSITORY'] + '/releases/' + e['DRAFT_ID']
+              d = json.loads(subprocess.check_output(['gh', 'api', path]))
+              if not d['draft'] or d['tag_name'] != e['DRAFT_TAG']:
+                  raise SystemExit('Draft unavailable')
+              return d
+          read_draft()
+          subprocess.run(['gh', 'release', 'upload', e['DRAFT_TAG'], str(result), '--repo', e['GITHUB_REPOSITORY']], check=True)
+          if not any(a['name'] == result.name and a['digest'] == 'sha256:' + sha for a in read_draft()['assets']):
+              raise SystemExit('Uploaded result could not be verified')
