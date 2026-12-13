@@ -1,0 +1,104 @@
+name: Windows client build
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: [.github/workflows/windows-client.yml]
+
+permissions: {}
+concurrency:
+  group: windows-client
+  cancel-in-progress: false
+
+jobs:
+  upstream:
+    runs-on: windows-2022
+    timeout-minutes: 180
+    env:
+      CMAKE_BUILD_PARALLEL_LEVEL: '4'
+    steps:
+      - name: Verify upstream source before executing it
+        shell: python {0}
+        run: |
+          import hashlib, pathlib, tarfile, urllib.request
+          rev = 'c72cbb6336771dca5a88bd1433107bcd2dc11ad2'
+          url = 'https://gitlab.com/api/v4/projects/89652144/repository/archive.tar.gz?sha=' + rev
+          with urllib.request.urlopen(url, timeout=120) as r, open('source.tar.gz', 'xb') as out:
+              blob = r.read(32000001)
+              if len(blob) > 32000000:
+                  raise ValueError('Oversized archive')
+              out.write(blob)
+          files = {}
+          size = 0
+          with tarfile.open('source.tar.gz', 'r:gz') as tgz:
+              for f in tgz:
+                  if f.isdir():
+                      continue
+                  size += f.size
+                  if not f.isfile() or size > 100000000 or len(files) >= 4948:
+                      raise ValueError('Invalid source archive')
+                  path = f.name.partition('/')[2]
+                  if path in files or not path or '..' in path.split('/') or path.startswith('/') or ':' in path or '\\' in path:
+                      raise ValueError('Invalid filename')
+                  files[path] = tgz.extractfile(f).read()
+          tree = hashlib.sha256()
+          for path, data in sorted(files.items()):
+              tree.update(path.encode() + b'\0' + hashlib.sha256(data).digest())
+          if tree.hexdigest() != '27e41b27cd81d835c9ee23a17a6f25bd6a0d147f3eff60e38ad13a7ca0138093':
+              raise ValueError('Wrong source tree')
+          for path, data in files.items():
+              p = pathlib.Path('s') / path
+              p.parent.mkdir(parents=True, exist_ok=True)
+              with p.open('xb') as fp:
+                  fp.write(data)
+          print('Verified', rev, len(files), 'files')
+
+      - name: Build compiler helper
+        shell: powershell
+        run: |
+          cmake --version
+          ninja --version
+          & .\s\scripts\build\Build-HlslHelper.ps1 -Config Release
+
+      - name: Build 64-bit Release client and tests
+        shell: powershell
+        run: '& .\s\scripts\build\Build.ps1 -Arch x64 -Config Release -WithTests'
+
+      - name: Run upstream tests
+        shell: powershell
+        run: '& .\s\scripts\build\Test.ps1 -Arch x64 -Config Release -Jobs 4'
+
+      - name: Package tested binaries with notices
+        shell: powershell
+        run: '& .\s\scripts\build\Package.ps1 -Arch x64 -Config Release -NoZip'
+
+      - name: Select only unsigned test files and licenses
+        shell: python {0}
+        run: |
+          from pathlib import Path
+          from hashlib import sha256
+          import shutil
+          root = Path('s')
+          package = root / 'out/package-x64'
+          files = {name:package/name for name in ('SwgClient_r.exe', 'SwgClientSetup_r.exe',
+                   'recon_s207_r.dll', 'hlslHelper.exe', 'dxvk/d3d9.dll', 'dxvk/LICENSE.txt')}
+          files.update({'LICENSE.txt':root/'LICENSE', 'licenses/jpeg.txt':root/'third_party/libjpeg-6b/README',
+                        'licenses/minimp3.txt':root/'src/third_party/minimp3/LICENSE',
+                        'dxvk/README.md':root/'third_party/dxvk/README.md'})
+          for name, p in sorted(files.items()):
+              target = Path('test-files') / name
+              target.parent.mkdir(parents=True, exist_ok=True)
+              shutil.copyfile(p, target)
+              print(sha256(target.read_bytes()).hexdigest(), name)
+          Path('test-files/NOTICE.txt').write_text(
+              'Unsigned test binaries. No game data included.\n'
+              'This software is based in part on the work of the Independent JPEG Group.\n',
+              encoding='ascii')
+
+      - name: Retain the test build for one day
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        with:
+          name: windows-x64-unsigned
+          path: test-files/
+          if-no-files-found: error
+          retention-days: 1
