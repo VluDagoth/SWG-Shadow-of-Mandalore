@@ -66,7 +66,7 @@ jobs:
 
       - name: Run upstream tests
         shell: powershell
-        run: '& .\s\scripts\build\Test.ps1 -Arch x64 -Config Release -Jobs 4'
+        run: '& .\s\scripts\build\Test.ps1 -Arch x64 -Config Release -Jobs 1'
 
       - name: Package tested binaries with notices
         shell: powershell
