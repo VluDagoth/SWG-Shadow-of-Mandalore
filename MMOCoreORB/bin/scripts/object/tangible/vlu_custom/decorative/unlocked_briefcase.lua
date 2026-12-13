@@ -1,0 +1,5 @@
+-- Inert decorative port; no donor event or administrative behavior.
+object_tangible_tarkin_custom_decorative_unlocked_briefcase = object_tangible_tarkin_custom_decorative_shared_unlocked_briefcase:new {
+	objectMenuComponent = "TangibleObjectMenuComponent"
+}
+ObjectTemplates:addTemplate(object_tangible_tarkin_custom_decorative_unlocked_briefcase, "object/tangible/tarkin_custom/decorative/unlocked_briefcase.iff")

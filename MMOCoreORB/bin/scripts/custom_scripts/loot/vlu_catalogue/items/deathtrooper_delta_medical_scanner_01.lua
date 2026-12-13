@@ -1,0 +1,15 @@
+vlu_tarkin_deathtrooper_delta_medical_scanner_01 = {
+	minimumLevel = 0,
+	maximumLevel = -1,
+	customObjectName = "",
+	directObjectTemplate = "object/tangible/collection/deathtrooper_delta_medical_scanner_01.iff",
+	craftingValues = {
+	},
+	customizationStringNames = {},
+	customizationValues = {},
+	skillMods = {
+
+	}
+}
+
+addLootItemTemplate("vlu_tarkin_deathtrooper_delta_medical_scanner_01", vlu_tarkin_deathtrooper_delta_medical_scanner_01)

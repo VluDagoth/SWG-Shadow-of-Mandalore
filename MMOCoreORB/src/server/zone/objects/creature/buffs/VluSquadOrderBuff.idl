@@ -1,0 +1,34 @@
+package server.zone.objects.creature.buffs;
+
+import server.zone.objects.creature.CreatureObject;
+import server.zone.objects.creature.buffs.Buff;
+include server.zone.objects.creature.buffs.BuffType;
+
+@json
+class VluSquadOrderBuff extends Buff {
+	protected unsigned long orderGroup;
+	protected unsigned long orderTarget;
+	protected unsigned long orderCell;
+	protected string orderPlanet;
+	protected float anchorX;
+	protected float anchorY;
+
+	public VluSquadOrderBuff(CreatureObject creo, unsigned int crc, int duration,
+		unsigned long groupId, unsigned long targetId, unsigned long cellId,
+		final string planet, float x, float y) {
+		super(creo, crc, duration, BuffType.SKILL);
+		orderGroup = groupId;
+		orderTarget = targetId;
+		orderCell = cellId;
+		orderPlanet = planet;
+		anchorX = x;
+		anchorY = y;
+	}
+
+	public unsigned long getOrderGroup() { return orderGroup; }
+	public unsigned long getOrderTarget() { return orderTarget; }
+	public unsigned long getOrderCell() { return orderCell; }
+	public string getOrderPlanet() { return orderPlanet; }
+	public float getAnchorX() { return anchorX; }
+	public float getAnchorY() { return anchorY; }
+}

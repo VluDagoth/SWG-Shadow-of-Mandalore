@@ -1,0 +1,6 @@
+
+object_tangible_wearables_backpack_backpack_s06_treasure_map = object_tangible_wearables_backpack_shared_backpack_s06_treasure_map:new {
+
+	containerVolumeLimit = 500,
+}
+ObjectTemplates:addTemplate(object_tangible_wearables_backpack_backpack_s06_treasure_map, "object/tangible/wearables/backpack/backpack_s06_treasure_map.iff")

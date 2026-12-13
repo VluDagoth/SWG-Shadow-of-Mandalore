@@ -1,0 +1,27 @@
+-- Correct client-draft loot IDs to existing learnable Bounty Hunter blueprints.
+-- No new recipe, skill grant, ingredient cost, recruiter price or armor-template change.
+addLootItemTemplate("clothing_armor_bounty_hunter_belt",{["craftingValues"]={},["customObjectName"]="Bounty Hunter Armor Belt Schematic",["customizationStringNames"]={},["customizationValues"]={},["directObjectTemplate"]="object/tangible/loot/loot_schematic/death_watch_bounty_hunter_belt_schematic.iff",["maximumLevel"]=-1,["minimumLevel"]=0})
+addLootItemTemplate("clothing_armor_bounty_hunter_bicep_l",{["craftingValues"]={},["customObjectName"]="Bounty Hunter Armor Left Bicep Schematic",["customizationStringNames"]={},["customizationValues"]={},["directObjectTemplate"]="object/tangible/loot/loot_schematic/death_watch_bounty_hunter_bicep_l_schematic.iff",["maximumLevel"]=-1,["minimumLevel"]=0})
+addLootItemTemplate("clothing_armor_bounty_hunter_bicep_r",{["craftingValues"]={},["customObjectName"]="Bounty Hunter Armor Right Bicep Schematic",["customizationStringNames"]={},["customizationValues"]={},["directObjectTemplate"]="object/tangible/loot/loot_schematic/death_watch_bounty_hunter_bicep_r_schematic.iff",["maximumLevel"]=-1,["minimumLevel"]=0})
+addLootItemTemplate("clothing_armor_bounty_hunter_boots",{["craftingValues"]={},["customObjectName"]="Bounty Hunter Armor Boots Schematic",["customizationStringNames"]={},["customizationValues"]={},["directObjectTemplate"]="object/tangible/loot/loot_schematic/death_watch_bounty_hunter_boots_schematic.iff",["maximumLevel"]=-1,["minimumLevel"]=0})
+addLootItemTemplate("clothing_armor_bounty_hunter_bracer_l",{["craftingValues"]={},["customObjectName"]="Bounty Hunter Armor Left Bracer Schematic",["customizationStringNames"]={},["customizationValues"]={},["directObjectTemplate"]="object/tangible/loot/loot_schematic/death_watch_bounty_hunter_bracer_l_schematic.iff",["maximumLevel"]=-1,["minimumLevel"]=0})
+addLootItemTemplate("clothing_armor_bounty_hunter_bracer_r",{["craftingValues"]={},["customObjectName"]="Bounty Hunter Armor Right Bracer Schematic",["customizationStringNames"]={},["customizationValues"]={},["directObjectTemplate"]="object/tangible/loot/loot_schematic/death_watch_bounty_hunter_bracer_r_schematic.iff",["maximumLevel"]=-1,["minimumLevel"]=0})
+addLootItemTemplate("clothing_armor_bounty_hunter_chest_plate",{["craftingValues"]={},["customObjectName"]="Bounty Hunter Armor Chest Plate Schematic",["customizationStringNames"]={},["customizationValues"]={},["directObjectTemplate"]="object/tangible/loot/loot_schematic/death_watch_bounty_hunter_chest_plate_schematic.iff",["maximumLevel"]=-1,["minimumLevel"]=0})
+addLootItemTemplate("clothing_armor_bounty_hunter_gloves",{["craftingValues"]={},["customObjectName"]="Bounty Hunter Armor Gloves Schematic",["customizationStringNames"]={},["customizationValues"]={},["directObjectTemplate"]="object/tangible/loot/loot_schematic/death_watch_bounty_hunter_gloves_schematic.iff",["maximumLevel"]=-1,["minimumLevel"]=0})
+addLootItemTemplate("clothing_armor_bounty_hunter_helmet",{["craftingValues"]={},["customObjectName"]="Bounty Hunter Armor Helmet Schematic",["customizationStringNames"]={},["customizationValues"]={},["directObjectTemplate"]="object/tangible/loot/loot_schematic/death_watch_bounty_hunter_helmet_schematic.iff",["maximumLevel"]=-1,["minimumLevel"]=0})
+addLootItemTemplate("clothing_armor_bounty_hunter_leggings",{["craftingValues"]={},["customObjectName"]="Bounty Hunter Armor Leggings Schematic",["customizationStringNames"]={},["customizationValues"]={},["directObjectTemplate"]="object/tangible/loot/loot_schematic/death_watch_bounty_hunter_leggings_schematic.iff",["maximumLevel"]=-1,["minimumLevel"]=0})
+addLootGroupTemplate("vlu_catalogue_armor_blueprints",{["description"]="",["lootItems"]={{["itemTemplate"]="clothing_armor_bounty_hunter_belt",["weight"]=1000000},{["itemTemplate"]="clothing_armor_bounty_hunter_bicep_l",["weight"]=1000000},{["itemTemplate"]="clothing_armor_bounty_hunter_bicep_r",["weight"]=1000000},{["itemTemplate"]="clothing_armor_bounty_hunter_boots",["weight"]=1000000},{["itemTemplate"]="clothing_armor_bounty_hunter_bracer_l",["weight"]=1000000},{["itemTemplate"]="clothing_armor_bounty_hunter_bracer_r",["weight"]=1000000},{["itemTemplate"]="clothing_armor_bounty_hunter_chest_plate",["weight"]=1000000},{["itemTemplate"]="clothing_armor_bounty_hunter_gloves",["weight"]=1000000},{["itemTemplate"]="clothing_armor_bounty_hunter_helmet",["weight"]=1000000},{["itemTemplate"]="clothing_armor_bounty_hunter_leggings",["weight"]=1000000}},["maximumLevel"]=0,["minimumLevel"]=0})
+addLootGroupTemplate("vlu_diversity_armor_schematic_selection",{["description"]="",["lootItems"]={{["groupTemplate"]="vlu_diversity_complete_schematic_selection",["weight"]=8000000},{["groupTemplate"]="vlu_catalogue_armor_blueprints",["weight"]=2000000}},["maximumLevel"]=0,["minimumLevel"]=0})
+local function copy(value)
+if type(value) ~= "table" then return value end
+local result={};for key,entry in pairs(value) do result[key]=copy(entry) end;return result
+end
+local galaxy=copy(vlu_diversity_galaxy);assert(galaxy ~= nil)
+local changed=0
+for _,entry in ipairs(galaxy.lootItems) do
+if entry.groupTemplate == "vlu_diversity_complete_schematic_selection" then
+assert(entry.weight == 500000);entry.groupTemplate="vlu_diversity_armor_schematic_selection";changed=changed+1
+end
+end
+assert(changed == 1)
+vlu_diversity_galaxy=galaxy;addLootGroupTemplate("vlu_diversity_galaxy",galaxy)

@@ -1,0 +1,73 @@
+/*
+				Copyright <SWGEmu>
+		See file COPYING for copying conditions.*/
+
+package server.zone.objects.tangible.wearables;
+
+import server.zone.objects.tangible.wearables.WearableObject;
+include templates.SharedObjectTemplate;
+
+@json
+class RobeObject extends WearableObject {
+	protected boolean padawanPowerModsMigrated;
+	protected boolean frsPowerModsMigrated;
+	protected unsigned long frsDeliveryPlayerID;
+	protected unsigned long frsDeliveryNonce;
+
+	public RobeObject() {
+		padawanPowerModsMigrated = false;
+		frsPowerModsMigrated = false;
+		frsDeliveryPlayerID = 0;
+		frsDeliveryNonce = 0;
+		Logger.setLoggingName("RobeObject");
+	}
+
+	public void initializeTransientMembers() {
+		super.initializeTransientMembers();
+		migrateRetiredPadawanPowerMods();
+		migrateRetiredFrsPowerMods();
+
+		Logger.setLoggingName("RobeObject");
+	}
+
+	private native void migrateRetiredPadawanPowerMods();
+
+	@local
+	public native boolean migrateRetiredFrsPowerMods();
+
+	@read
+	public boolean hasMigratedRetiredFrsPowerMods() {
+		return frsPowerModsMigrated;
+	}
+
+	@read
+	public unsigned long getFrsDeliveryPlayerID() {
+		return frsDeliveryPlayerID;
+	}
+
+	@dirty
+	public void setFrsDeliveryPlayerID(unsigned long playerID) {
+		frsDeliveryPlayerID = playerID;
+	}
+
+	@read
+	public unsigned long getFrsDeliveryNonce() {
+		return frsDeliveryNonce;
+	}
+
+	@dirty
+	public void setFrsDeliveryNonce(unsigned long nonce) {
+		frsDeliveryNonce = nonce;
+	}
+
+	@local
+	public native void loadTemplateData(SharedObjectTemplate templateData);
+
+	@read
+	public native string getSkillRequired();
+
+	@dirty
+	public boolean isRobeObject() {
+		return true;
+	}
+}

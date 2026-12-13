@@ -1,0 +1,5 @@
+-- Inert decorative port; no donor event or administrative behavior.
+object_tangible_tarkin_custom_decorative_corl_metl_cantina_floor = object_tangible_tarkin_custom_decorative_shared_corl_metl_cantina_floor:new {
+	objectMenuComponent = "TangibleObjectMenuComponent"
+}
+ObjectTemplates:addTemplate(object_tangible_tarkin_custom_decorative_corl_metl_cantina_floor, "object/tangible/tarkin_custom/decorative/corl_metl_cantina_floor.iff")

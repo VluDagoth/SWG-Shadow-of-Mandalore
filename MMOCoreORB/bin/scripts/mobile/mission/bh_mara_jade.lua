@@ -1,0 +1,36 @@
+bh_mara_jade = Creature:new {
+	customName = "Mara Jade",
+	socialGroup = "bounty_target",
+	faction = "",
+	level = 300,
+	chanceHit = 30,
+	damageMin = 4000 * 8,
+	damageMax = 7000 * 8,
+	baseXp = 50000,
+	baseHAM = 1000000,
+	baseHAMmax = 1250000,
+	armor = 3,
+	resists = {90,90,90,90,90,90,90,90,90},
+	meatType = "",
+	meatAmount = 0,
+	hideType = "",
+	hideAmount = 0,
+	boneType = "",
+	boneAmount = 0,
+	milk = 0,
+	tamingChance = 0,
+	ferocity = 0,
+	pvpBitmask = ATTACKABLE,
+	creatureBitmask = KILLER,
+	optionsBitmask = AIENABLED,
+	diet = HERBIVORE,
+
+	templates = {"object/mobile/mara_jade.iff"},
+	lootGroups = bh_featured_contract_loot,
+	weapons = {"dark_jedi_weapons_gen2"},
+	outfit = "mara_jade_outfit",
+	conversationTemplate = "",
+	attacks = merge(lightsabermaster, forcewielder)
+}
+
+CreatureTemplates:addCreatureTemplate(bh_mara_jade, "bh_mara_jade")

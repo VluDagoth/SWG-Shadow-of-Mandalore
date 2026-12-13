@@ -1,0 +1,28 @@
+-- The client terrain builder and the server share these survey points.
+-- Heights are absolute metres on the inner terrace. Keep keys stable for saves.
+return {
+    {key="cut", name="Red Shift Cut", x=-4300, y=-2850, z=14,
+     shape="furniture/all/frn_all_toolchest_med_s01", object="Bralor pit foreman's tool chest", verb="Match the drill teeth",
+     clue="The cutters are worn on the inside. Someone drilled up from below the pit. A survey chit bears the seal of a Carid lookout.",
+     crew={"bralor", "pyke", "pyke", "drill_droid"}},
+    {key="signal", name="Three Winds Array", x=-4740, y=850, z=86,
+     shape="furniture/decorative/radio", object="Carid wind receiver", verb="Tune to the missing carrier",
+     clue="Through the wind you hear a child counting seconds between blasts. A voice gives the evacuation order. The channel belongs to a Dexton hunting party.",
+     crew={"carid", "scout", "scout", "narglatch"}},
+    {key="bones", name="Chalkjaw Basin", x=-1170, y=5500, z=23,
+     shape="loot/misc/loot_skull_bol", object="Dexton hunter's trail skull", verb="Lift the jawbone",
+     clue="A roll of names fits inside the hollow jaw. A line of charcoal crosses every name except one. Under it someone drew the steps of an old Taung shrine.",
+     crew={"mythosaur", "graul", "narglatch", "baz"}},
+    {key="oath", name="Nine Oaths", x=3240, y=4400, z=69,
+     shape="loot/misc/artifact_rare_s01", object="Split Taung oath stone", verb="Fit the broken inscription together",
+     clue="The stone records a debt to the miner who opened a way out. The last line is fresh. The Shadow Collective took the rescue ship east.",
+     crew={"taung", "warden", "warden", "dexton"}},
+    {key="wreck", name="Cold Wake Salvage", x=4930, y=770, z=31,
+     shape="loot/misc/damaged_datapad", object="Scorched flight recorder", verb="Replay the final approach",
+     clue="The ship came down empty. A second transponder, hidden under a MandalMotors freight code, carried the miners south to an abandoned works.",
+     crew={"collector", "pyke", "slicer", "rancor"}},
+    {key="works", name="Last Bell Works", x=3160, y=-4100, z=48,
+     shape="furniture/technical/chest_s01", object="MandalMotors shift archive", verb="Compare the two shift rolls",
+     clue="The missing miner signed out forty minutes after the collapse. In the margin a child wrote: Dad came back for us. The original roll belongs at Red Shift Cut.",
+     crew={"vizsla", "loyalist", "loyalist", "drill_droid"}},
+}

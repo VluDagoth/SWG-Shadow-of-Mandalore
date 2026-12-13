@@ -1,0 +1,5 @@
+-- Inert decorative port; no donor event or administrative behavior.
+object_tangible_tarkin_custom_decorative_bunk_mine_concwall_outer = object_tangible_tarkin_custom_decorative_shared_bunk_mine_concwall_outer:new {
+	objectMenuComponent = "TangibleObjectMenuComponent"
+}
+ObjectTemplates:addTemplate(object_tangible_tarkin_custom_decorative_bunk_mine_concwall_outer, "object/tangible/tarkin_custom/decorative/bunk_mine_concwall_outer.iff")

@@ -1,0 +1,2 @@
+-- Reserved compatibility stub. Kimogila Cave loot uses stock Vlu component
+-- templates and does not require additional client assets.

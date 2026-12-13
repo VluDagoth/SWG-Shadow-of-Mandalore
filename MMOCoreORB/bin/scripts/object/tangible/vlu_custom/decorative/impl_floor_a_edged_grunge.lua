@@ -1,0 +1,5 @@
+-- Inert decorative port; no donor event or administrative behavior.
+object_tangible_tarkin_custom_decorative_impl_floor_a_edged_grunge = object_tangible_tarkin_custom_decorative_shared_impl_floor_a_edged_grunge:new {
+	objectMenuComponent = "TangibleObjectMenuComponent"
+}
+ObjectTemplates:addTemplate(object_tangible_tarkin_custom_decorative_impl_floor_a_edged_grunge, "object/tangible/tarkin_custom/decorative/impl_floor_a_edged_grunge.iff")

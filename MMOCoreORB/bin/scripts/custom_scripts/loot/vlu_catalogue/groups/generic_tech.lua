@@ -1,0 +1,40 @@
+vlu_tarkin_generic_tech = {
+	description = "",
+	minimumLevel = 0,
+	maximumLevel = 0,
+	lootItems = {
+		{itemTemplate = "vlu_tarkin_treasure_chest_reward", weight = 322581},
+		{itemTemplate = "vlu_tarkin_com_link_03", weight = 322581},
+		{itemTemplate = "vlu_tarkin_circuit_board_generic", weight = 322581},
+		{itemTemplate = "vlu_tarkin_clipon_id_badge_generic", weight = 322581},
+		{itemTemplate = "vlu_tarkin_datapad_flashy_generic", weight = 322581},
+		{itemTemplate = "vlu_tarkin_datapad_trakball_generic", weight = 322581},
+		{itemTemplate = "vlu_tarkin_answering_machine_generic", weight = 322581},
+		{itemTemplate = "vlu_tarkin_disguise_makeup_kit_generic", weight = 322581},
+		{itemTemplate = "vlu_tarkin_magseal_detector_generic", weight = 322581},
+		{itemTemplate = "vlu_tarkin_datapad_01", weight = 322581},
+		{itemTemplate = "vlu_tarkin_datapad_02", weight = 322581},
+		{itemTemplate = "vlu_tarkin_datapad_03", weight = 322581},
+		{itemTemplate = "vlu_tarkin_datapad_04", weight = 322581},
+		{itemTemplate = "vlu_tarkin_datapad_05", weight = 322581},
+		{itemTemplate = "vlu_tarkin_spray_bottle_generic", weight = 322581},
+		{itemTemplate = "vlu_tarkin_meatlump_bomb_01_01", weight = 322581},
+		{itemTemplate = "vlu_tarkin_npe_droid_production", weight = 322581},
+		{itemTemplate = "vlu_tarkin_house_capacity_organizational_datapad", weight = 322581},
+		{itemTemplate = "vlu_tarkin_old_republic_tech_analyzer", weight = 322581},
+		{itemTemplate = "vlu_tarkin_house_container_lock", weight = 322581},
+		{itemTemplate = "vlu_tarkin_deathtrooper_delta_ammo_canister_01", weight = 322581},
+		{itemTemplate = "vlu_tarkin_deathtrooper_epsilon_locator_beacon_01", weight = 322581},
+		{itemTemplate = "vlu_tarkin_deathtrooper_gamma_energy_cartridge_01", weight = 322581},
+		{itemTemplate = "vlu_tarkin_heroic_echo_at_at_junk_04", weight = 322581},
+		{itemTemplate = "vlu_tarkin_environmental_controller", weight = 322581},
+		{itemTemplate = "vlu_tarkin_security_scanner", weight = 322581},
+		{itemTemplate = "vlu_tarkin_system_controller", weight = 322581},
+		{itemTemplate = "vlu_tarkin_workstation", weight = 322581},
+		{itemTemplate = "vlu_tarkin_nym_themepark_surveillance_device", weight = 322570},
+		{itemTemplate = "vlu_tarkin_eow_defective_holoshroud", weight = 322581},
+		{itemTemplate = "vlu_tarkin_heroic_sd_pressure_pump", weight = 322581}
+	}
+}
+
+addLootGroupTemplate("vlu_tarkin_generic_tech", vlu_tarkin_generic_tech)

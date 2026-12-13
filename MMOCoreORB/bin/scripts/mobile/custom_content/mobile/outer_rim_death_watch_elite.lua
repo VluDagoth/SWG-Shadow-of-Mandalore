@@ -1,0 +1,30 @@
+outer_rim_death_watch_elite = Creature:new {
+	customName = "Hardened Death Watch Invasion Elite",
+	randomNameType = NAME_GENERIC,
+	randomNameTag = true,
+	socialGroup = "death_watch",
+	faction = "death_watch",
+	level = 300,
+	chanceHit = 40,
+	damageMin = 14000,
+	damageMax = 24000,
+	baseXp = 55000,
+	baseHAM = 1500000,
+	baseHAMmax = 1800000,
+	armor = 2,
+	resists = {75,75,75,75,75,75,75,75,75},
+	meatType = "", meatAmount = 0, hideType = "", hideAmount = 0,
+	boneType = "", boneAmount = 0, milk = 0, tamingChance = 0, ferocity = 100,
+	pvpBitmask = AGGRESSIVE + ATTACKABLE + ENEMY,
+	creatureBitmask = PACK + KILLER + STALKER + HEALER,
+	optionsBitmask = AIENABLED + FACTIONAGGRO,
+	diet = HERBIVORE,
+	scale = 1.15,
+	templates = {"object/mobile/dressed_death_watch_red.iff"},
+	lootGroups = {},
+	weapons = {"death_watch_weapons"},
+	conversationTemplate = "",
+	attacks = merge(bountyhuntermaster,marksmanmaster,brawlermaster,tkamaster,riflemanmaster,carbineermaster)
+}
+
+CreatureTemplates:addCreatureTemplate(outer_rim_death_watch_elite, "outer_rim_death_watch_elite")

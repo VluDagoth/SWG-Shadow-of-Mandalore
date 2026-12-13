@@ -1,0 +1,5 @@
+-- Inert decorative port; no donor event or administrative behavior.
+object_tangible_tarkin_custom_decorative_intr_hotel_ceiling_a1 = object_tangible_tarkin_custom_decorative_shared_intr_hotel_ceiling_a1:new {
+	objectMenuComponent = "TangibleObjectMenuComponent"
+}
+ObjectTemplates:addTemplate(object_tangible_tarkin_custom_decorative_intr_hotel_ceiling_a1, "object/tangible/tarkin_custom/decorative/intr_hotel_ceiling_a1.iff")

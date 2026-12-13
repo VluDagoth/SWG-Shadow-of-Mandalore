@@ -1,0 +1,35 @@
+daktar_bloodmoon = Creature:new {
+	objectName = "@mob/creature_names:daktar_bloodmoon",
+	socialGroup = "sith_shadow",
+	faction = "sith_shadow",
+	level = 80,
+	chanceHit = 0.900000,
+	damageMin = 400 * 8,
+	damageMax = 650 * 8,
+	baseXp = 10921,
+	baseHAM = 15000,
+	baseHAMmax = 18000,
+	armor = 1,
+	resists = {50,50,50,50,50,50,50,50,-1},
+	meatType = "",
+	meatAmount = 0,
+	hideType = "",
+	hideAmount = 0,
+	boneType = "",
+	boneAmount = 0,
+	milk = 0,
+	tamingChance = 0,
+	ferocity = 0,
+	pvpBitmask = AGGRESSIVE + ATTACKABLE + ENEMY,
+	creatureBitmask = PACK + KILLER + HEALER,
+	optionsBitmask = AIENABLED,
+	diet = HERBIVORE,
+
+	templates = {"object/mobile/dressed_fs_village_enemy_daktar.iff"},
+	lootGroups = {},
+	weapons = {"pirate_weapons_heavy"},
+	conversationTemplate = "",
+	attacks = merge(brawlermaster,marksmanmaster)
+}
+
+CreatureTemplates:addCreatureTemplate(daktar_bloodmoon, "daktar_bloodmoon")

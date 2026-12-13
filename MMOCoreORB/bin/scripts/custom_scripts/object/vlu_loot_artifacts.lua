@@ -1,0 +1,52 @@
+-- Inert artifact displays; no quest, collection or instrument commands.
+-- Vlu-only templates preserve previously owned objects. Stock art replacements.
+local rows = {
+    {"object/tangible/loot/vlu_artifact_1.iff","object/tangible/collection/shared_beetle_borer.iff","Borer Beetle Specimen"},
+    {"object/tangible/loot/vlu_artifact_2.iff","object/tangible/collection/shared_beetle_flame.iff","Flame Beetle Specimen"},
+    {"object/tangible/loot/vlu_artifact_3.iff","object/tangible/collection/shared_beetle_ground.iff","Ground Beetle Specimen"},
+    {"object/tangible/loot/vlu_artifact_5.iff","object/tangible/collection/shared_beetle_piranha.iff","Piranha Beetle Specimen"},
+    {"object/tangible/loot/vlu_artifact_6.iff","object/tangible/collection/shared_beetle_young_cave.iff","Young Cave Beetle Specimen"},
+    {"object/tangible/loot/vlu_artifact_4.iff","object/tangible/loot/misc/shared_insects_rare_s01.iff","Junk Beetle Specimen"},
+    {"object/tangible/loot/vlu_artifact_7.iff","object/tangible/loot/misc/shared_glass_heirloom_s01.iff","Dust Durni Specimen Jar 1"},
+    {"object/tangible/loot/vlu_artifact_8.iff","object/tangible/loot/misc/shared_glass_heirloom_s01.iff","Dust Durni Specimen Jar 2"},
+    {"object/tangible/loot/vlu_artifact_9.iff","object/tangible/loot/misc/shared_glass_heirloom_s01.iff","Dust Durni Specimen Jar 3"},
+    {"object/tangible/loot/vlu_artifact_10.iff","object/tangible/loot/misc/shared_glass_heirloom_s01.iff","Dust Durni Specimen Jar 4"},
+    {"object/tangible/loot/vlu_artifact_11.iff","object/tangible/loot/misc/shared_glass_heirloom_s01.iff","Dust Durni Specimen Jar 5"},
+    {"object/tangible/loot/vlu_artifact_12.iff","object/tangible/loot/misc/shared_glass_heirloom_s01.iff","Dust Durni Specimen Jar 6"},
+    {"object/tangible/loot/vlu_artifact_13.iff","object/tangible/loot/misc/shared_glass_heirloom_s01.iff","Dust Durni Specimen Jar 7"},
+    {"object/tangible/loot/vlu_artifact_14.iff","object/tangible/loot/misc/shared_glass_heirloom_s01.iff","Dust Durni Specimen Jar 8"},
+    {"object/tangible/loot/vlu_artifact_15.iff","object/tangible/loot/misc/shared_glass_heirloom_s01.iff","Dust Durni Specimen Jar 9"},
+    {"object/tangible/loot/vlu_artifact_16.iff","object/tangible/loot/misc/shared_glass_heirloom_s01.iff","Dust Durni Specimen Jar 10"},
+    {"object/tangible/loot/vlu_artifact_17.iff","object/tangible/furniture/decorative/shared_microphone_s01.iff","Vintage Stage Microphone"},
+    {"object/tangible/loot/vlu_artifact_18.iff","object/tangible/instrument/shared_bandfill.iff","Antique Bandfill Display"},
+    {"object/tangible/loot/vlu_artifact_19.iff","object/tangible/instrument/shared_fanfar.iff","Antique Fanfar Display"},
+    {"object/tangible/loot/vlu_artifact_20.iff","object/tangible/instrument/shared_fizz.iff","Antique Fizz Display"},
+    {"object/tangible/loot/vlu_artifact_21.iff","object/tangible/instrument/shared_kloo_horn.iff","Antique Kloo Horn Display"},
+    {"object/tangible/loot/vlu_artifact_22.iff","object/tangible/instrument/shared_mandoviol.iff","Antique Mandoviol Display"},
+    {"object/tangible/loot/vlu_artifact_23.iff","object/tangible/instrument/shared_slitherhorn.iff","Antique Slitherhorn Display"},
+    {"object/tangible/loot/vlu_artifact_24.iff","object/tangible/furniture/all/shared_frn_all_potted_plants_sml_s01.iff","Family Heirloom Flower"},
+    {"object/tangible/loot/vlu_artifact_25.iff","object/tangible/loot/misc/shared_keepsakes.iff","Family Memorial Keepsake"},
+    {"object/tangible/loot/vlu_artifact_26.iff","object/tangible/painting/shared_painting_trees_s01.iff","Harmonious Forest Painting"},
+    {"object/tangible/loot/vlu_artifact_27.iff","object/tangible/furniture/all/shared_frn_all_table_s01.iff","Harmonious Display Table"},
+    {"object/tangible/loot/vlu_artifact_32.iff","object/tangible/furniture/all/shared_frn_all_data_terminal_free_s1.iff","Stage Lighting Controller Display"},
+    {"object/tangible/loot/vlu_artifact_33.iff","object/tangible/furniture/all/shared_frn_all_data_terminal_free_s2.iff","Stage Sound Controller Display"},
+    {"object/tangible/loot/vlu_artifact_34.iff","object/tangible/furniture/all/shared_frn_all_data_terminal_wall_s1.iff","Stage Effects Controller Display"},
+    {"object/tangible/loot/vlu_artifact_35.iff","object/tangible/loot/misc/shared_keepsakes.iff","Tatooine Vista Memento"},
+    {"object/tangible/loot/vlu_artifact_36.iff","object/tangible/furniture/all/shared_frn_all_desk_map_table.iff","Corellia Campaign Map Display"},
+    {"object/tangible/loot/vlu_artifact_37.iff","object/tangible/furniture/all/shared_frn_all_desk_map_table.iff","Naboo Campaign Map Display"},
+    {"object/tangible/loot/vlu_artifact_38.iff","object/tangible/furniture/all/shared_frn_all_desk_map_table.iff","Talus Campaign Map Display"},
+    {"object/tangible/loot/vlu_artifact_39.iff","object/tangible/loot/misc/shared_loot_krayt_foot.iff","Hoth Frozen Fossil Specimen"},
+    {"object/tangible/loot/vlu_artifact_40.iff","object/tangible/collection/shared_col_hoth_meteorite_01.iff","Hoth Meteorite Specimen"},
+    {"object/tangible/loot/vlu_artifact_41.iff","object/tangible/loot/misc/shared_hyperdrive_part_s01.iff","Salvaged Jalopy Relic 1"},
+    {"object/tangible/loot/vlu_artifact_42.iff","object/tangible/loot/misc/shared_hyperdrive_part_s01.iff","Salvaged Jalopy Relic 2"},
+    {"object/tangible/loot/vlu_artifact_43.iff","object/tangible/loot/misc/shared_hyperdrive_part_s01.iff","Salvaged Jalopy Relic 3"},
+    {"object/tangible/loot/vlu_artifact_44.iff","object/tangible/loot/misc/shared_hyperdrive_part_s01.iff","Salvaged Jalopy Relic 4"},
+}
+for _, row in ipairs(rows) do
+    assert(ObjectTemplates[crcString(row[1])] == nil, "Artifact template already loaded")
+    ObjectTemplates:addTemplate(SharedTangibleObjectTemplate:new {
+        clientTemplateFileName=row[2], customName=row[3], gameObjectType=8211,
+        objectMenuComponent="TangibleObjectMenuComponent", maxCondition=1000,
+        useCount=0, optionsBitmask=256, pvpStatusBitmask=0,
+    }, row[1])
+end

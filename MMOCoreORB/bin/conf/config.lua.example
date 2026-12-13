@@ -1,0 +1,14 @@
+-- Development template. Copy to config.lua and keep that file private.
+-- Supply a unique database secret and your own ordered archive list.
+Core3 = {
+    DBHost = "127.0.0.1",
+    DBPort = 3306,
+    DBName = "swgemu",
+    DBUser = assert(os.getenv("SOM_DB_USER"), "Set SOM_DB_USER"),
+    DBPass = assert(os.getenv("SOM_DB_PASSWORD"), "Set SOM_DB_PASSWORD"),
+    DBSecret = assert(os.getenv("SOM_DB_SECRET"), "Set SOM_DB_SECRET"),
+    ZoneGalaxyID = 2,
+    TrePath = assert(os.getenv("SOM_TRE_PATH"), "Set SOM_TRE_PATH"),
+    TreFiles = {},
+    RESTServerPort = 0
+}

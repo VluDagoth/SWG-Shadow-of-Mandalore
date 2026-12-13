@@ -1,0 +1,5 @@
+-- Inert decorative port; no donor event or administrative behavior.
+object_tangible_tarkin_custom_decorative_painting_tarkin_palette_kowakian_monkey_lizard = object_tangible_tarkin_custom_decorative_shared_painting_tarkin_palette_kowakian_monkey_lizard:new {
+	objectMenuComponent = "TangibleObjectMenuComponent"
+}
+ObjectTemplates:addTemplate(object_tangible_tarkin_custom_decorative_painting_tarkin_palette_kowakian_monkey_lizard, "object/tangible/tarkin_custom/decorative/painting_tarkin_palette_kowakian_monkey_lizard.iff")

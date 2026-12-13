@@ -1,0 +1,68 @@
+includeFile("racetracks/coruscant_lower.lua")
+includeFile("cities/coruscant_entertainment_district.lua")
+includeFile("heroics/dex_diner.lua")
+includeFile("heroics/death_sticks.lua")
+includeFile("heroics/imperial_palace_onlooker.lua")
+includeFile("heroics/swoop_race_hutt.lua")
+for hazard = 1, 50 do
+    includeFile(string.format("events/coruscant_race/race_hazard_%02d.lua", hazard))
+end
+
+return {
+    "coruscant_racetrack_screenplay",
+    "CoruscantEntertainmentScreenPlay",
+    "dex_diner",
+    "death_sticks",
+    "imperial_palace_onlooker",
+    "swoop_race_hutt",
+    "pvp1",
+    "pvp2",
+    "pvp3",
+    "pvp4",
+    "pvp5",
+    "pvp6",
+    "pvp7",
+    "pvp8",
+    "pvp9",
+    "pvp10",
+    "pvp11",
+    "pvp12",
+    "pvp13",
+    "pvp14",
+    "pvp15",
+    "pvp16",
+    "pvp17",
+    "pvp18",
+    "pvp19",
+    "pvp20",
+    "pvp21",
+    "pvp22",
+    "pvp23",
+    "pvp24",
+    "pvp25",
+    "pvp26",
+    "pvp27",
+    "pvp28",
+    "pvp29",
+    "pvp30",
+    "pvp31",
+    "pvp32",
+    "pvp33",
+    "pvp34",
+    "pvp35",
+    "pvp36",
+    "pvp37",
+    "pvp38",
+    "pvp39",
+    "pvp40",
+    "pvp41",
+    "pvp42",
+    "pvp43",
+    "pvp44",
+    "pvp45",
+    "pvp46",
+    "pvp47",
+    "pvp48",
+    "pvp49",
+    "pvp50",
+}

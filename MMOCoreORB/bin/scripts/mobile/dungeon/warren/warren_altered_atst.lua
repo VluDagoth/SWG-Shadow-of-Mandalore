@@ -1,0 +1,41 @@
+warren_altered_atst = Creature:new {
+	objectName = "@mob/creature_names:warren_agro_droid_atst",
+	socialGroup = "warren_imperial",
+	faction = "",
+	level = 250,
+	chanceHit = 10,
+	damageMin = 1200 * 8,
+	damageMax = 2300 * 8,
+	baseXp = 19000,
+	baseHAM = 230000,
+	baseHAMmax = 230000,
+	armor = 3,
+	resists = {75,75,-1,100,100,75,75,100,-1},
+	meatType = "",
+	meatAmount = 0,
+	hideType = "",
+	hideAmount = 0,
+	boneType = "",
+	boneAmount = 0,
+	milk = 0,
+	tamingChance = 0,
+	ferocity = 0,
+	pvpBitmask = ATTACKABLE + AGGRESSIVE + ENEMY,
+	creatureBitmask = PACK + KILLER,
+	optionsBitmask = AIENABLED,
+	diet = HERBIVORE,
+
+	templates = {"object/mobile/atst.iff"},
+	lootGroups = {
+		{
+			groups = {
+				{group = "vlu_dungeon_catalogue_rare", chance = 10000000}
+			},
+			lootChance = 750000
+		},},
+	conversationTemplate = "",
+	defaultAttack = "defaultdroidattack",
+	defaultWeapon = "object/weapon/ranged/vehicle/vehicle_atst_ranged.iff"
+}
+
+CreatureTemplates:addCreatureTemplate(warren_altered_atst, "warren_altered_atst")

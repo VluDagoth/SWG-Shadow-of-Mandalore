@@ -1,0 +1,30 @@
+outer_rim_black_sun_elite = Creature:new {
+	customName = "Hardened Black Sun Invasion Elite",
+	randomNameType = NAME_GENERIC,
+	randomNameTag = true,
+	socialGroup = "black_sun",
+	faction = "black_sun",
+	level = 300,
+	chanceHit = 35,
+	damageMin = 12000,
+	damageMax = 22000,
+	baseXp = 50000,
+	baseHAM = 1250000,
+	baseHAMmax = 1500000,
+	armor = 2,
+	resists = {75,75,75,75,75,75,75,75,75},
+	meatType = "", meatAmount = 0, hideType = "", hideAmount = 0,
+	boneType = "", boneAmount = 0, milk = 0, tamingChance = 0, ferocity = 100,
+	pvpBitmask = AGGRESSIVE + ATTACKABLE + ENEMY,
+	creatureBitmask = PACK + KILLER + STALKER + HEALER,
+	optionsBitmask = AIENABLED + FACTIONAGGRO,
+	diet = HERBIVORE,
+	scale = 1.15,
+	templates = {"object/mobile/dressed_black_sun_assassin.iff"},
+	lootGroups = {},
+	weapons = {"black_sun_weapons"},
+	conversationTemplate = "",
+	attacks = merge(bountyhuntermaster,marksmanmaster,brawlermaster,swordsmanmaster,pistoleermaster,riflemanmaster,carbineermaster)
+}
+
+CreatureTemplates:addCreatureTemplate(outer_rim_black_sun_elite, "outer_rim_black_sun_elite")

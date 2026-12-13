@@ -1,0 +1,12 @@
+vlu_tarkin_oneh_sword_obsidian_schematic = {
+	minimumLevel = 0,
+	maximumLevel = -1,
+	customObjectName = "",
+	directObjectTemplate = "object/tangible/loot/loot_schematic/1h_sword_obsidian_schematic.iff",
+	craftingValues = {
+	},
+	customizationStringNames = {},
+	customizationValues = {}
+}
+
+addLootItemTemplate("vlu_tarkin_oneh_sword_obsidian_schematic", vlu_tarkin_oneh_sword_obsidian_schematic)

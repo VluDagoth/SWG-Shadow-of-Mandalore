@@ -1,0 +1,5 @@
+-- Inert decorative port; no donor event or administrative behavior.
+object_tangible_tarkin_custom_decorative_painting_tarkin_palette_frog = object_tangible_tarkin_custom_decorative_shared_painting_tarkin_palette_frog:new {
+	objectMenuComponent = "TangibleObjectMenuComponent"
+}
+ObjectTemplates:addTemplate(object_tangible_tarkin_custom_decorative_painting_tarkin_palette_frog, "object/tangible/tarkin_custom/decorative/painting_tarkin_palette_frog.iff")

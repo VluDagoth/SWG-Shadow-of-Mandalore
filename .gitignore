@@ -1,0 +1,17 @@
+/MMOCoreORB/build/
+/MMOCoreORB/bin/*
+!/MMOCoreORB/bin/conf/
+!/MMOCoreORB/bin/scripts/
+/MMOCoreORB/bin/conf/*
+!/MMOCoreORB/bin/conf/features.lua
+!/MMOCoreORB/bin/conf/config.lua.example
+/MMOCoreORB/utils/engine3/MMOEngine/lib/unix/
+*.tre
+*.log
+*.pem
+*.key
+*.pfx
+*.dmp
+.env
+.env.*
+__pycache__/

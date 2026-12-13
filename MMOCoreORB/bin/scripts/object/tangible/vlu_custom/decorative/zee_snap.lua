@@ -1,0 +1,5 @@
+-- Inert decorative port; no donor event or administrative behavior.
+object_tangible_tarkin_custom_decorative_zee_snap = object_tangible_tarkin_custom_decorative_shared_zee_snap:new {
+	objectMenuComponent = "TangibleObjectMenuComponent"
+}
+ObjectTemplates:addTemplate(object_tangible_tarkin_custom_decorative_zee_snap, "object/tangible/tarkin_custom/decorative/zee_snap.iff")

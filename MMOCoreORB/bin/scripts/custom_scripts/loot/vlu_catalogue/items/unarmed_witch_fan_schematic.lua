@@ -1,0 +1,13 @@
+vlu_tarkin_unarmed_witch_fan_schematic = {
+
+	minimumLevel = 0,
+	maximumLevel = -1,
+	customObjectName = "",
+	directObjectTemplate = "object/tangible/loot/loot_schematic/unarmed_witch_fan_schematic.iff",
+	craftingValues = {
+	},
+	customizationStringNames = {},
+	customizationValues = {}
+}
+
+addLootItemTemplate("vlu_tarkin_unarmed_witch_fan_schematic", vlu_tarkin_unarmed_witch_fan_schematic)

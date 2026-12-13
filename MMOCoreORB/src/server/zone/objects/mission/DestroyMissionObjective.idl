@@ -1,0 +1,231 @@
+/*
+				Copyright <SWGEmu>
+		See file COPYING for copying conditions.*/
+
+package server.zone.objects.mission;
+
+import engine.util.Observable;
+import server.zone.objects.mission.MissionObject;
+import server.zone.objects.mission.MissionObserver;
+import server.zone.objects.building.BuildingObject;
+import server.zone.objects.scene.SceneObject;
+import server.zone.objects.creature.CreatureObject;
+import system.util.Vector;
+import server.zone.Zone;
+import engine.core.ManagedObject;
+
+include engine.util.u3d.Vector3;
+include engine.log.Logger;
+include server.zone.objects.mission.MissionObjective;
+include server.zone.objects.tangible.LairObject;
+include server.zone.objects.area.MissionSpawnActiveArea;
+
+@json
+class DestroyMissionObjective extends MissionObjective {
+	@dereferenced
+	protected string lairTemplate;
+
+	protected MissionSpawnActiveArea spawnActiveArea;
+
+	protected LairObject lairObject;
+
+	// Transient encounter objects for Force Ascendant's enterable faction
+	// destroy missions. The persistent mission objective is authoritative;
+	// temporary facilities are rebuilt after a logout or restart.
+	protected transient BuildingObject scenarioBuilding;
+
+	protected transient SceneObject scenarioTerminal;
+
+	// Counts as a live group slot while a facility is being constructed. This
+	// closes the short race where two group members cross approach triggers at
+	// the same time.
+	protected transient boolean scenarioSpawnReserved;
+
+	// Persist the original accepted waypoint so retries/relogs cannot drift.
+	protected boolean placementAnchorSet;
+	protected float placementAnchorX;
+	protected float placementAnchorY;
+	protected transient unsigned long placementEpoch;
+	protected transient unsigned long placementNextAttempt;
+	protected transient unsigned long placementNoticeAt;
+	protected transient boolean placementRetryPending;
+
+	// The item reference survives a crash only so activation can remove an old
+	// attempt's key/research. Encounter actors and phases never persist.
+	protected SceneObject fieldItem;
+	@dereferenced
+	protected transient Vector<SceneObject> fieldObjects;
+	@dereferenced
+	protected transient Vector<CreatureObject> fieldDefenders;
+	@dereferenced
+	protected transient Vector<SceneObject> factionTargets;
+	protected transient CreatureObject fieldOfficer;
+	protected transient CreatureObject fieldShuttle;
+	protected transient CreatureObject fieldContact;
+	protected transient SceneObject fieldTarget;
+	protected transient SceneObject fieldCargo;
+	protected transient int fieldPhase;
+	protected transient int fieldTicks;
+	protected transient float fieldAnchorX;
+	protected transient float fieldAnchorY;
+	protected transient unsigned long fieldEpoch;
+	protected transient float fieldExitX;
+	protected transient float fieldExitY;
+	protected transient float fieldExitZ;
+
+	int difficultyLevel;
+	int difficulty;
+
+	public DestroyMissionObjective(MissionObject mission) {
+		super(mission);
+
+		scenarioBuilding = null;
+		scenarioTerminal = null;
+		scenarioSpawnReserved = false;
+		placementAnchorSet = false;
+		placementAnchorX = 0;
+		placementAnchorY = 0;
+		placementEpoch = 0;
+		placementNextAttempt = 0;
+		placementNoticeAt = 0;
+		placementRetryPending = false;
+		fieldPhase = -1;
+		fieldTicks = 0;
+		fieldEpoch = 0;
+		fieldAnchorX = 0;
+		fieldAnchorY = 0;
+
+		difficultyLevel = 0;
+		difficulty = 2;
+
+		Logger.setLoggingName("DestroyMissionObjective");
+	}
+
+	public native void finalize() {
+		//Logger.info("deleting from memory", true);
+	}
+
+	public void initializeTransientMembers() {
+		super.initializeTransientMembers();
+		scenarioBuilding = null;
+		scenarioTerminal = null;
+		scenarioSpawnReserved = false;
+		placementEpoch = 0;
+		placementNextAttempt = 0;
+		placementNoticeAt = 0;
+		placementRetryPending = false;
+		fieldPhase = -1;
+		fieldTicks = 0;
+		fieldEpoch = 0;
+
+		Logger.setLoggingName("DestroyMissionObjective");
+	}
+
+	@preLocked
+	public native void activate();
+	@preLocked
+	public native void deactivate();
+	public native void abort();
+	public native void complete();
+
+	public native void spawnLair();
+	@local
+	@preLocked
+	public native void schedulePlacementRetry();
+	@local
+	public native void retryPlacement(unsigned long epoch);
+	@local
+	@preLocked
+	public native void relocatePlacement(Zone zone, float x, float y);
+
+	@local
+	@dirty
+	public native boolean isForceAscendantDestroyScenario();
+
+	@local
+	@dirty
+	public native boolean hasActiveOrReservedForceAscendantScenario();
+
+	@local
+	@preLocked
+	public native boolean reserveForceAscendantScenarioSlot();
+
+	@local
+	@preLocked
+	public native void spawnForceAscendantDestroyScenario(Zone zone, float x, float z, float y);
+
+	@local
+	@preLocked
+	public native void cleanupForceAscendantDestroyScenario(boolean removeSpawnArea);
+
+	@local
+	@dirty
+	public native int getForceAscendantFieldType();
+	@local
+	@preLocked
+	public native boolean findForceAscendantFieldExit(Zone zone, float x, float y);
+	@local
+	@preLocked
+	public native void spawnForceAscendantFieldMission(Zone zone, float x, float z, float y);
+	@local
+	@preLocked
+	public native void spawnFactionOperation(Zone zone, float x, float z, float y);
+	@local
+	@preLocked
+	public native boolean tickFactionOperation();
+	@local
+	@preLocked
+	public native boolean cleanupForceAscendantFieldMission();
+	@local
+	public native void tickForceAscendantFieldMission(unsigned long epoch);
+	@local
+	public native void useForceAscendantFieldMission(SceneObject target, CreatureObject player);
+	@local
+	@preLocked
+	public native SceneObject createFieldScene(Zone zone, final string path, float x, float z, float y, int cell = 0);
+	@local
+	@preLocked
+	public native CreatureObject createFieldMobile(Zone zone, final string mobile, float x, float z, float y, int cell = 0, boolean defender = true);
+	@local
+	@preLocked
+	public native boolean evacuateFieldBuilding();
+	@local
+	@dirty
+	public unsigned long getFieldEpoch() {
+		return fieldEpoch;
+	}
+
+	/**
+	 * Destroys this object from database
+	 * @pre { this is locked }
+	 * @post { this is locked }
+	 */
+	@preLocked
+	public native void destroyObjectFromDatabase();
+
+	@local
+	@dereferenced
+	@dirty
+	public native Vector3 findValidSpawnPosition(Zone zone);
+
+	public native int notifyObserverEvent(MissionObserver observer, unsigned int eventType, Observable observable, ManagedObject arg1, long arg2);
+
+	@local
+	@preLocked
+	public native void setLairTemplateToSpawn(final string sp);
+
+	@preLocked
+	public void setDifficultyLevel(int diff) {
+		difficultyLevel = diff;
+	}
+
+	@preLocked
+	public void setDifficulty(int diff) {
+		difficulty = diff;
+	}
+
+	@dereferenced
+	@local
+	@dirty
+	public native Vector3 getEndPosition();
+}

@@ -1,0 +1,5 @@
+-- Inert decorative port; no donor event or administrative behavior.
+object_tangible_tarkin_custom_decorative_thed_marble_graylightslate = object_tangible_tarkin_custom_decorative_shared_thed_marble_graylightslate:new {
+	objectMenuComponent = "TangibleObjectMenuComponent"
+}
+ObjectTemplates:addTemplate(object_tangible_tarkin_custom_decorative_thed_marble_graylightslate, "object/tangible/tarkin_custom/decorative/thed_marble_graylightslate.iff")

@@ -1,0 +1,51 @@
+-- Artifact display rewards; existing loot and weights are unchanged.
+local rows = {
+    {"artifactreward1","object/tangible/loot/vlu_artifact_1.iff","Borer Beetle Specimen"},
+    {"artifactreward2","object/tangible/loot/vlu_artifact_2.iff","Flame Beetle Specimen"},
+    {"artifactreward3","object/tangible/loot/vlu_artifact_3.iff","Ground Beetle Specimen"},
+    {"artifactreward5","object/tangible/loot/vlu_artifact_5.iff","Piranha Beetle Specimen"},
+    {"artifactreward6","object/tangible/loot/vlu_artifact_6.iff","Young Cave Beetle Specimen"},
+    {"artifactreward4","object/tangible/loot/vlu_artifact_4.iff","Junk Beetle Specimen"},
+    {"artifactreward7","object/tangible/loot/vlu_artifact_7.iff","Dust Durni Specimen Jar 1"},
+    {"artifactreward8","object/tangible/loot/vlu_artifact_8.iff","Dust Durni Specimen Jar 2"},
+    {"artifactreward9","object/tangible/loot/vlu_artifact_9.iff","Dust Durni Specimen Jar 3"},
+    {"artifactreward10","object/tangible/loot/vlu_artifact_10.iff","Dust Durni Specimen Jar 4"},
+    {"artifactreward11","object/tangible/loot/vlu_artifact_11.iff","Dust Durni Specimen Jar 5"},
+    {"artifactreward12","object/tangible/loot/vlu_artifact_12.iff","Dust Durni Specimen Jar 6"},
+    {"artifactreward13","object/tangible/loot/vlu_artifact_13.iff","Dust Durni Specimen Jar 7"},
+    {"artifactreward14","object/tangible/loot/vlu_artifact_14.iff","Dust Durni Specimen Jar 8"},
+    {"artifactreward15","object/tangible/loot/vlu_artifact_15.iff","Dust Durni Specimen Jar 9"},
+    {"artifactreward16","object/tangible/loot/vlu_artifact_16.iff","Dust Durni Specimen Jar 10"},
+    {"artifactreward17","object/tangible/loot/vlu_artifact_17.iff","Vintage Stage Microphone"},
+    {"artifactreward18","object/tangible/loot/vlu_artifact_18.iff","Antique Bandfill Display"},
+    {"artifactreward19","object/tangible/loot/vlu_artifact_19.iff","Antique Fanfar Display"},
+    {"artifactreward20","object/tangible/loot/vlu_artifact_20.iff","Antique Fizz Display"},
+    {"artifactreward21","object/tangible/loot/vlu_artifact_21.iff","Antique Kloo Horn Display"},
+    {"artifactreward22","object/tangible/loot/vlu_artifact_22.iff","Antique Mandoviol Display"},
+    {"artifactreward23","object/tangible/loot/vlu_artifact_23.iff","Antique Slitherhorn Display"},
+    {"artifactreward24","object/tangible/loot/vlu_artifact_24.iff","Family Heirloom Flower"},
+    {"artifactreward25","object/tangible/loot/vlu_artifact_25.iff","Family Memorial Keepsake"},
+    {"artifactreward26","object/tangible/loot/vlu_artifact_26.iff","Harmonious Forest Painting"},
+    {"artifactreward27","object/tangible/loot/vlu_artifact_27.iff","Harmonious Display Table"},
+    {"artifactreward32","object/tangible/loot/vlu_artifact_32.iff","Stage Lighting Controller Display"},
+    {"artifactreward33","object/tangible/loot/vlu_artifact_33.iff","Stage Sound Controller Display"},
+    {"artifactreward34","object/tangible/loot/vlu_artifact_34.iff","Stage Effects Controller Display"},
+    {"artifactreward35","object/tangible/loot/vlu_artifact_35.iff","Tatooine Vista Memento"},
+    {"artifactreward36","object/tangible/loot/vlu_artifact_36.iff","Corellia Campaign Map Display"},
+    {"artifactreward37","object/tangible/loot/vlu_artifact_37.iff","Naboo Campaign Map Display"},
+    {"artifactreward38","object/tangible/loot/vlu_artifact_38.iff","Talus Campaign Map Display"},
+    {"artifactreward39","object/tangible/loot/vlu_artifact_39.iff","Hoth Frozen Fossil Specimen"},
+    {"artifactreward40","object/tangible/loot/vlu_artifact_40.iff","Hoth Meteorite Specimen"},
+    {"artifactreward41","object/tangible/loot/vlu_artifact_41.iff","Salvaged Jalopy Relic 1"},
+    {"artifactreward42","object/tangible/loot/vlu_artifact_42.iff","Salvaged Jalopy Relic 2"},
+    {"artifactreward43","object/tangible/loot/vlu_artifact_43.iff","Salvaged Jalopy Relic 3"},
+    {"artifactreward44","object/tangible/loot/vlu_artifact_44.iff","Salvaged Jalopy Relic 4"},
+}
+for _, row in ipairs(rows) do
+    assert(_G[row[1]] == nil, "Artifact identity already loaded")
+    local item = {minimumLevel=0, maximumLevel=-1,
+        directObjectTemplate=row[2], customObjectName=row[3],
+        craftingValues={}, customizationStringNames={}, customizationValues={}}
+    _G[row[1]] = item
+    addLootItemTemplate(row[1], item)
+end

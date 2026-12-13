@@ -1,0 +1,23 @@
+-- Coordinates are world X/Y. Scenery offsets are relative to the discovery point.
+return {
+    yavin4 = {x=-1480, y=-1870, key="last_light_array", action="Restore receiver power",
+        message="Relay Nine to evacuation control. The last transport is clear. Cut our beacon."},
+    tatooine = {x=-3230, y=-4940, key="jawa_exchange", action="Listen to the auction",
+        message="Lot seventeen, one protocol leg. The silver droid bids again: “That is positively my foot!”"},
+    dantooine = {x=-3450, y=-5310, key="wind_harp", action="Listen to the harp",
+        message="A low note travels down the survey wire and disappears into the grass."},
+    dathomir = {x=2285, y=-1430, key="shed_chains", action="Read the carved names",
+        message="Tavi. Renn. Oola. Under the names someone cut three words: We walked out."},
+    corellia = {x=1120, y=3460, key="first_keel", action="Read the builders’ plate",
+        message="Twenty-seven shipwrights signed the keel. A much smaller hand scratched “and me” beneath them."},
+    rori = {x=-1835, y=3410, key="lantern_ferry", action="Ring the landing bell",
+        message="The bell sounds once. Across the crossing, the ferryman’s lantern answers."},
+    lok = {x=2750, y=-4180, key="kettleworks", action="Read the pressure gauge",
+        message="The gauge trembles just below the red line. Stand clear of the vent when the lamp lights."},
+    endor = {x=4320, y=-2180, key="skyhook", action="Inspect the lookout",
+        message="A little ladder ends at the cockpit window. Someone has decorated the pilot’s helmet with feathers."},
+    naboo = {x=-5640, y=-202, key="empty_chair", action="Read the relief",
+        message="The Queen stood until the last Gungan boat reached shore. Her chair stayed empty all night."},
+    talus = {x=-3370, y=2960, key="dead_reckoning", action="Request landing clearance",
+        message="Approach control clears you for runway two. Beyond the last lamp there is only grass."},
+}

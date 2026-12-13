@@ -1,0 +1,74 @@
+--Should all created players start with God Mode? 1 = yes, 0 = no
+freeGodMode = 0;
+--How many cash credits new characters start with after creating a character (changed during test phase, normal value is 100)
+startingCash = 10000
+--startingCash = 100000
+--How many bank credits new characters start with after creating a character (changed during test phase, normal value is 1000)
+startingBank = 100000
+--startingBank = 100000
+--How many skill points a new characters start with
+skillPoints = 250
+
+professions = {
+	"combat_brawler",
+	"combat_gray",
+	"combat_marksman",
+	"crafting_artisan",
+	"jedi",
+	"outdoors_scout",
+	"science_medic",
+	"social_entertainer"
+}
+
+marksmanPistol = "object/weapon/ranged/pistol/pistol_cdef.iff"
+	
+marksmanRifle = "object/weapon/ranged/rifle/rifle_cdef.iff"
+
+marksmanCarbine = "object/weapon/ranged/carbine/carbine_cdef.iff"
+
+brawlerOneHander = "object/weapon/melee/knife/knife_stone.iff"
+
+brawlerTwoHander = "object/weapon/melee/axe/axe_heavy_duty.iff"
+
+brawlerPolearm = "object/weapon/melee/polearm/lance_staff_wood_s1.iff"
+
+survivalKnife = "object/weapon/melee/knife/knife_survival.iff"
+
+genericTool = "object/tangible/crafting/station/generic_tool.iff"
+
+foodTool = "object/tangible/crafting/station/food_tool.iff"
+
+mineralTool = "object/tangible/survey_tool/survey_tool_mineral.iff"
+
+chemicalTool = "object/tangible/survey_tool/survey_tool_liquid.iff"
+
+slitherhorn = "object/tangible/instrument/slitherhorn.iff"
+
+adk = "object/tangible/veteran_reward/antidecay.iff"
+
+swoopDeed = "object/tangible/deed/vehicle_deed/speederbike_swoop_deed.iff"
+
+harvester = "object/tangible/veteran_reward/harvester.iff"
+
+resourceDeed = "object/tangible/veteran_reward/resource.iff"
+
+compositeChestPlate = "object/tangible/wearables/armor/composite/armor_composite_chest_plate.iff"
+compositeLeggings = "object/tangible/wearables/armor/composite/armor_composite_leggings.iff"
+compositeBracerL = "object/tangible/wearables/armor/composite/armor_composite_bracer_l.iff"
+compositeBracerR = "object/tangible/wearables/armor/composite/armor_composite_bracer_r.iff"
+compositeBoots = "object/tangible/wearables/armor/composite/armor_composite_boots.iff"
+compositeGloves = "object/tangible/wearables/armor/composite/armor_composite_gloves.iff"
+compositeHelmet = "object/tangible/wearables/armor/composite/armor_composite_helmet.iff"
+
+professionSpecificItems = {
+	combat_brawler = { brawlerOneHander, brawlerTwoHander, brawlerPolearm },
+	combat_gray = { "object/weapon/melee/sword/gray_practice_saber.iff" },
+	combat_marksman = { marksmanPistol, marksmanCarbine, marksmanRifle },
+	crafting_artisan = { genericTool, mineralTool, chemicalTool },
+	jedi = { },
+	outdoors_scout = { genericTool },
+	science_medic = { foodTool },
+	social_entertainer = { slitherhorn }
+}
+
+commonStartingItems = { survivalKnife, swoopDeed, adk, harvester, compositeChestPlate, compositeLeggings, compositeBracerL, compositeBracerR, compositeBoots, compositeGloves, compositeHelmet }

@@ -1,0 +1,41 @@
+-- Independent roll performed once by LootManager, never nested in junk.
+vlu_vehicle_deeds = {
+    description = "Vlu personal vehicle deeds",
+    minimumLevel = 0,
+    maximumLevel = -1,
+    lootItems = {
+        {itemTemplate = "vlu_vehicle_deed_a1_deluxe_floater", weight = 312500},
+        {itemTemplate = "vlu_vehicle_deed_landspeeder_ab1", weight = 312500},
+        {itemTemplate = "vlu_vehicle_deed_tcg_at_pt_walker", weight = 312500},
+        {itemTemplate = "vlu_vehicle_deed_walker_at_rt_camo", weight = 312500},
+        {itemTemplate = "vlu_vehicle_deed_walker_at_st", weight = 312500},
+        {itemTemplate = "vlu_vehicle_deed_walker_at_xt", weight = 312500},
+        {itemTemplate = "vlu_vehicle_deed_air2_swoop_speeder", weight = 312500},
+        {itemTemplate = "vlu_vehicle_deed_podracer_anakin", weight = 312500},
+        {itemTemplate = "vlu_vehicle_deed_pod_racer_balta_podracer", weight = 312500},
+        {itemTemplate = "vlu_vehicle_deed_basilisk_war_droid", weight = 312500},
+        {itemTemplate = "vlu_vehicle_deed_landspeeder_desert_skiff", weight = 312500},
+        {itemTemplate = "vlu_vehicle_deed_fg_8t8_podracer", weight = 312500},
+        {itemTemplate = "vlu_vehicle_deed_flare_s_swoop", weight = 312500},
+        {itemTemplate = "vlu_vehicle_deed_pod_racer_two", weight = 312500},
+        {itemTemplate = "vlu_vehicle_deed_geonosian_speeder", weight = 312500},
+        {itemTemplate = "vlu_vehicle_deed_grievous_wheel_bike", weight = 312500},
+        {itemTemplate = "vlu_vehicle_deed_pod_racer_ipg_longtail", weight = 312500},
+        {itemTemplate = "vlu_vehicle_deed_barc_speeder_imperial", weight = 312500},
+        {itemTemplate = "vlu_vehicle_deed_koro2_speeder", weight = 312500},
+        {itemTemplate = "vlu_vehicle_deed_landspeeder_lava_skiff", weight = 312500},
+        {itemTemplate = "vlu_vehicle_deed_mechno_chair", weight = 312500},
+        {itemTemplate = "vlu_vehicle_deed_pod_racer_one", weight = 312500},
+        {itemTemplate = "vlu_vehicle_deed_barc_speeder_rebel", weight = 312500},
+        {itemTemplate = "vlu_vehicle_deed_senate_pod", weight = 312500},
+        {itemTemplate = "vlu_vehicle_deed_tcg_8_air_speeder", weight = 312500},
+        {itemTemplate = "vlu_vehicle_deed_sith_speeder", weight = 312500},
+        {itemTemplate = "vlu_vehicle_deed_swamp_speeder", weight = 312500},
+        {itemTemplate = "vlu_vehicle_deed_landspeeder_tantive4", weight = 312500},
+        {itemTemplate = "vlu_vehicle_deed_landspeeder_usv5", weight = 312500},
+        {itemTemplate = "vlu_vehicle_deed_landspeeder_v35", weight = 312500},
+        {itemTemplate = "vlu_vehicle_deed_landspeeder_organa", weight = 312500},
+        {itemTemplate = "vlu_vehicle_deed_xj6_air_speeder", weight = 312500}
+    }
+}
+addLootGroupTemplate("vlu_vehicle_deeds", vlu_vehicle_deeds)

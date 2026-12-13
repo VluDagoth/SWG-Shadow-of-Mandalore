@@ -1,0 +1,62 @@
+axkva_min = Creature:new {
+	objectName = "@mob/creature_names:axkva_min",
+	socialGroup = "nightsister",
+	faction = "nightsister",
+	level = 302,
+	chanceHit = 30,
+	damageMin = 1645 * 8,
+	damageMax = 3000 * 8,
+	specialDamageMult = 6.0,
+	baseXp = 28549,
+	baseHAM = 385000,
+	baseHAMmax = 471000,
+	armor = 3,
+	resists = {75,135,135,100,100,100,100,100,-1},
+	meatType = "",
+	meatAmount = 0,
+	hideType = "",
+	hideAmount = 0,
+	boneType = "",
+	boneAmount = 0,
+	milk = 0,
+	tamingChance = 0,
+	ferocity = 0,
+	pvpBitmask = AGGRESSIVE + ATTACKABLE + ENEMY,
+	creatureBitmask = PACK + KILLER + HEALER,
+	optionsBitmask = AIENABLED,
+	diet = HERBIVORE,
+
+	templates = {"object/mobile/dressed_dathomir_nightsister_axkva.iff"},
+	lootGroups = {
+		{
+			groups = {
+				{group = "vlu_dungeon_catalogue_rare", chance = 10000000}
+			},
+			lootChance = 750000
+		},
+		{
+			groups = {
+				{group = "power_crystals", chance = 2430000},
+				{group = "nightsister_common", chance = 2930000},
+				{group = "armor_attachments", chance = 1430000},
+				{group = "clothing_attachments", chance = 1430000},
+				{group = "weapons_all", chance = 1430000},
+				{group = "house_loot_schems", chance = 50000},
+				{group = "named_color_crystals", chance = 300000}
+
+			},
+			lootChance = 10000000
+		},
+		{
+			groups = {
+				{group = "axkva_min", chance = 10000000},
+			},
+			lootChance = 7500000
+		}
+	},
+	weapons = {"mixed_force_weapons"},
+	conversationTemplate = "",
+	attacks = merge(fencermaster,swordsmanmaster,tkamaster,pikemanmaster,brawlermaster,forcepowermaster)
+}
+
+CreatureTemplates:addCreatureTemplate(axkva_min, "axkva_min")

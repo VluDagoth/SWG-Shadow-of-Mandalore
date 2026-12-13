@@ -1,0 +1,5 @@
+-- Inert decorative port; no donor event or administrative behavior.
+object_tangible_tarkin_custom_decorative_echo_base_poi_bunker_rebl_floor = object_tangible_tarkin_custom_decorative_shared_echo_base_poi_bunker_rebl_floor:new {
+	objectMenuComponent = "TangibleObjectMenuComponent"
+}
+ObjectTemplates:addTemplate(object_tangible_tarkin_custom_decorative_echo_base_poi_bunker_rebl_floor, "object/tangible/tarkin_custom/decorative/echo_base_poi_bunker_rebl_floor.iff")

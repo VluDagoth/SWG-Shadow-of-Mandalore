@@ -1,0 +1,46 @@
+-- Outdoor rows use terrain height. Last two optional fields are interior cell and floor.
+return {
+ tatooine={
+ {"ledger","loot/misc/ledger_s01","Ledger of Uncollected Debts",-10,48,1177487,2},
+ {"seal","loot/misc/key_electronic_s01","Broken Customs Seal",32,-2,1177499,.2},
+ {"receipt","loot/misc/damaged_datapad","Porcellus's Provision Receipt",-41,65,1177477,3},
+ {"bond","loot/misc/ledger_s01","Palace Gate Bond",4,127,1177466,.3},
+ {"debtor","commoner_tatooine","Tavi Renn, water hauler",-1256,-3499},
+ {"musician","bartender","Sela Noh, palace reed player",-9,52,1177487,2},
+ {"contact","commoner_tatooine","Valarian's shipping agent",-13,-5,1076943,7.01},
+ {"buyer1","bartender","Pilot with a yellow scarf",-8,1,1028647,-.895},
+ {"buyer2","businessman","Pilot with a yellow scarf",-5,-1,1028647,-.895},
+ {"buyer3","commoner_tatooine","Courier with a blue sash",-10,-2,1028647,-.895},
+ },
+ lok={
+ {"mechanic","businessman","Nym's salvage mechanic",4,-20,6595511,3.28},
+ {"wreck1","ship/interior_components/escape_pod_hatch","Sheared Escape Hatch",494,4738},
+ {"wreck2","loot/misc/damaged_datapad","Burned Navigation Core",575,4776},
+ {"wreck3","camp/camp_crate_s1","Split Engine Cowling",539,4824},
+ },
+ lothal={
+ {"mural1","furniture/decorative/vlu_park_mural1","Sabine's Dockworkers",387,-3140},
+ {"mural2","furniture/decorative/vlu_park_mural2","Sabine's Broken Patrol",432,-3096},
+ {"mural3","furniture/decorative/vlu_park_mural3","Sabine's Dawn Chorus",474,-3122},
+ {"lothalContact","commoner_tatooine","A dye merchant",32,-8},
+ },
+ dathomir={
+ {"fire1","camp/campfire_logs_smoldering","Fire of the River",130,4495},
+ {"fire2","camp/campfire_logs_smoldering","Fire of the Ash",173,4523},
+ {"fire3","camp/campfire_logs_smoldering","Fire of the Stone",201,4476},
+ {"elder","commoner_tatooine","Elder of the Three Fires",198,4478},
+ },
+ dantooine={
+ {"dispatch","furniture/decorative/radio","Galactic Journal Rescue Radio",-4169,-2300},
+ {"bearing1","furniture/decorative/radio","West Ridge Direction Finder",-3940,-2140},
+ {"bearing2","furniture/decorative/radio","South Bluff Direction Finder",-3710,-2310},
+ {"fuselage","destructible/wreckage/wreck_starship_small_01","Kestrel Wash: scorched survey hull",-3704,-2145},
+ {"hatch","ship/interior_components/escape_pod_hatch","Kestrel Wash: buckled survey pod hatch",-3708,-2138},
+ {"aerial","furniture/decorative/radio","Kestrel Wash: severed aerial",-3702,-2133},
+ {"trauma","loot/creature_loot/generic/heroic_tusken_medic_kit","Field trauma roll",-3711,-2135},
+ {"shelter","camp/camp_tent_s1","Torn emergency shelter",-3715,-2139},
+ {"seat","camp/camp_cot_s1","Surveyor's stained litter",-3714,-2137},
+ {"baggage","camp/camp_crate_s1","Broken survey instrument crate",-3707,-2141},
+ {"home","camp/camp_cot_s2","Rescue station receiving cot",-4165,-2302},
+ },
+}

@@ -1,0 +1,45 @@
+-- Archived Taanab port; provenance/license and reviewed fixes:
+-- tre-overlay/vlu-taanab-20260922/SOURCE_ATTRIBUTION.md
+norulac_raider_captain = Creature:new {
+	objectName = "@mob/creature_names:norulac_raider_captain",
+	randomNameType = NAME_GENERIC,
+	randomNameTag = true,
+	socialGroup = "norulac",
+	faction = "norulac_raiders",
+	level = 250,
+	chanceHit = 1.75,
+	damageMin = 1800,
+	damageMax = 2800,
+	baseXp = 10081,
+	baseHAM = 180000,
+	baseHAMmax = 240000,
+	armor = 2,
+	resists = {55,55,70,45,75,80,55,45,-1},
+	meatType = "",
+	meatAmount = 0,
+	hideType = "",
+	hideAmount = 0,
+	boneType = "",
+	boneAmount = 0,
+	milk = 0,
+	tamingChance = 0.0,
+	ferocity = 0,
+	pvpBitmask = AGGRESSIVE + ATTACKABLE + ENEMY,
+	creatureBitmask = KILLER + PACK,
+	optionsBitmask = AIENABLED,
+	diet = HERBIVORE,
+
+	templates = {"object/mobile/dressed_squad_leader_trainer_01.iff",
+		     "object/mobile/dressed_squad_leader_trainer_02.iff",
+	             "object/mobile/dressed_squad_leader_trainer_03.iff"
+
+	},
+
+	lootGroups = {},
+
+	weapons = {"dark_trooper_weapons"},
+	conversationTemplate = "",
+	attacks = merge(bountyhuntermaster,marksmanmaster,brawlermaster,swordsmanmaster,pistoleermaster)
+}
+
+CreatureTemplates:addCreatureTemplate(norulac_raider_captain, "norulac_raider_captain")

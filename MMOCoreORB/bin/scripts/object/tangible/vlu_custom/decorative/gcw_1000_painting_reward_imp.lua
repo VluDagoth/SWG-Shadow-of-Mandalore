@@ -1,0 +1,5 @@
+-- Inert decorative port; no donor event or administrative behavior.
+object_tangible_tarkin_custom_decorative_gcw_1000_painting_reward_imp = object_tangible_tarkin_custom_decorative_shared_gcw_1000_painting_reward_imp:new {
+	objectMenuComponent = "TangibleObjectMenuComponent"
+}
+ObjectTemplates:addTemplate(object_tangible_tarkin_custom_decorative_gcw_1000_painting_reward_imp, "object/tangible/tarkin_custom/decorative/gcw_1000_painting_reward_imp.iff")

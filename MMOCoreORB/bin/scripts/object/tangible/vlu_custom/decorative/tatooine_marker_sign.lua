@@ -1,0 +1,5 @@
+-- Inert decorative port; no donor event or administrative behavior.
+object_tangible_tarkin_custom_decorative_tatooine_marker_sign = object_tangible_tarkin_custom_decorative_shared_tatooine_marker_sign:new {
+	objectMenuComponent = "TangibleObjectMenuComponent"
+}
+ObjectTemplates:addTemplate(object_tangible_tarkin_custom_decorative_tatooine_marker_sign, "object/tangible/tarkin_custom/decorative/tatooine_marker_sign.iff")

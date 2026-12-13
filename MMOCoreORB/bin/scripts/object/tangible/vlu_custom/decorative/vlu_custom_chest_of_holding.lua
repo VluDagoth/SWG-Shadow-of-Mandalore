@@ -1,0 +1,5 @@
+-- Inert decorative port; no donor event or administrative behavior.
+object_tangible_tarkin_custom_decorative_tarkin_custom_chest_of_holding = object_tangible_tarkin_custom_decorative_shared_tarkin_custom_chest_of_holding:new {
+	objectMenuComponent = "TangibleObjectMenuComponent"
+}
+ObjectTemplates:addTemplate(object_tangible_tarkin_custom_decorative_tarkin_custom_chest_of_holding, "object/tangible/tarkin_custom/decorative/tarkin_custom_chest_of_holding.iff")

@@ -1,0 +1,33 @@
+includeFile("poi/kaas_abandon_separ_facility.lua")
+includeFile("poi/kaas_city_ruins.lua")
+includeFile("poi/kaas_imperial_garrison.lua")
+includeFile("poi/kaas_rebel_cave.lua")
+includeFile("poi/kaas_sith_facility.lua")
+includeFile("heroics/herald_of_the_prophets.lua")
+includeFile("heroics/prophet_kadann.lua")
+includeFile("heroics/prophet_cronal.lua")
+includeFile("poi/kaas_dark_force_shrine.lua")
+includeFile("poi/kaas_smuggler_starport.lua")
+includeFile("heroics/chiss_hunter_herald.lua")
+includeFile("heroics/chiss_hunter_herald_cave.lua")
+includeFile("poi/kaas_city_ruins_mellichae.lua")
+includeFile("poi/kaas_abandon_separ_facility_necrosis.lua")
+includeFile("poi/kaas_vitiate_tomb.lua")
+
+return {
+    "KaasSeparatistScreenPlay",
+    "KaasCityScreenPlay",
+    "kaas_imperial_garison",
+    "kaas_rebel_cave",
+    "KaasFacilityScreenPlay",
+    "herald_of_the_prophets",
+    "prophet_kadann",
+    "prophet_cronal",
+    "KaasDarkForceShrineScreenPlay",
+    "kaas_smuggler_starport",
+    "chiss_hunter_herald",
+    "chiss_hunter_herald_cave",
+    "kaas_city_ruins_mellichae",
+    "kaas_abandon_separ_facility_necrosis",
+    "KaasVitiateScreenPlay",
+}

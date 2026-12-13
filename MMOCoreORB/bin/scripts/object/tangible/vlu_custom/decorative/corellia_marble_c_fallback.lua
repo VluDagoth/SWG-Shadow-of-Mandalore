@@ -1,0 +1,5 @@
+-- Inert decorative port; no donor event or administrative behavior.
+object_tangible_tarkin_custom_decorative_corellia_marble_c_fallback = object_tangible_tarkin_custom_decorative_shared_corellia_marble_c_fallback:new {
+	objectMenuComponent = "TangibleObjectMenuComponent"
+}
+ObjectTemplates:addTemplate(object_tangible_tarkin_custom_decorative_corellia_marble_c_fallback, "object/tangible/tarkin_custom/decorative/corellia_marble_c_fallback.iff")

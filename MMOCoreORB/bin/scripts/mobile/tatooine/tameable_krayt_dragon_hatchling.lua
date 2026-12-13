@@ -1,0 +1,40 @@
+tameable_krayt_dragon_hatchling = Creature:new {
+	customName = "a krayt dragon hatchling",
+	socialGroup = "krayt",
+	faction = "",
+	level = 70,
+	chanceHit = 2.5,
+	damageMin = 420 * 8,
+	damageMax = 760 * 8,
+	baseXp = 6800,
+	baseHAM = 32000,
+	baseHAMmax = 40000,
+	armor = 2,
+	resists = {75,75,15,15,65,15,15,15,-1},
+	meatType = "meat_carnivore",
+	meatAmount = 350,
+	hideType = "hide_bristley",
+	hideAmount = 250,
+	boneType = "bone_mammal",
+	boneAmount = 200,
+	milkType = "milk_wild",
+	milk = 300,
+	tamingChance = 0.75,
+	ferocity = 20,
+	pvpBitmask = AGGRESSIVE + ATTACKABLE + ENEMY,
+	creatureBitmask = PACK + KILLER,
+	optionsBitmask = AIENABLED,
+	diet = CARNIVORE,
+	templates = {"object/mobile/juvenile_canyon_krayt.iff"},
+	hues = {24, 25, 26, 27, 28, 29, 30, 31},
+	scale = 0.4,
+	lootGroups = {},
+	weapons = {},
+	conversationTemplate = "",
+	attacks = {
+		{"posturedownattack", ""},
+		{"creatureareaattack", ""}
+	}
+}
+
+CreatureTemplates:addCreatureTemplate(tameable_krayt_dragon_hatchling, "tameable_krayt_dragon_hatchling")

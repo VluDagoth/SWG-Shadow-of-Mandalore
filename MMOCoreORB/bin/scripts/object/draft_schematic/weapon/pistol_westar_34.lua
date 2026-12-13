@@ -1,0 +1,36 @@
+object_draft_schematic_weapon_pistol_westar_34 = object_draft_schematic_weapon_shared_pistol_heroic_sd:new {
+
+	clientTemplateFileName = "object/draft_schematic/weapon/shared_pistol_westar_34.iff",
+
+	templateType = DRAFTSCHEMATIC,
+
+	customObjectName = "WESTAR-34 Blaster Pistol",
+
+	craftingToolTab = 1,
+	complexity = 1,
+	size = 3,
+
+	xpType = "crafting_weapons_general",
+	xp = 105,
+
+	assemblySkill = "weapon_assembly",
+	experimentingSkill = "weapon_experimentation",
+	customizationSkill = "weapon_customization",
+
+	customizationOptions = {},
+	customizationStringNames = {},
+	customizationDefaults = {},
+
+	ingredientTemplateNames = {"craft_weapon_ingredients_n", "craft_weapon_ingredients_n", "craft_weapon_ingredients_n", "craft_weapon_ingredients_n", "craft_weapon_ingredients_n", "craft_weapon_ingredients_n"},
+	ingredientTitleNames = {"frame_assembly", "receiver_assembly", "grip_assembly", "powerhandler_advanced", "barrel_pistol_blaster_advanced", "scope_advanced"},
+	ingredientSlotType = {0, 0, 0, 1, 1, 3},
+	resourceTypes = {"iron_plumbum", "metal_ferrous", "metal", "object/tangible/component/weapon/shared_blaster_power_handler_advanced.iff", "object/tangible/component/weapon/shared_blaster_pistol_barrel_advanced.iff", "object/tangible/component/weapon/shared_scope_weapon_advanced.iff"},
+	resourceQuantities = {35, 18, 7, 5, 1, 1},
+	contribution = {100, 100, 100, 100, 100, 100},
+
+	targetTemplate = "object/weapon/ranged/pistol/pistol_westar_34.iff",
+
+	additionalTemplates = {}
+}
+
+ObjectTemplates:addTemplate(object_draft_schematic_weapon_pistol_westar_34, "object/draft_schematic/weapon/pistol_westar_34.iff")

@@ -1,0 +1,150 @@
+/*
+				Copyright <SWGEmu>
+		See file COPYING for copying conditions.
+*/
+
+#include "server/zone/objects/tangible/component/lightsaber/JediCrystal.h"
+#include "SaberInventoryContainerComponent.h"
+#include "server/zone/objects/scene/SceneObject.h"
+#include "server/zone/objects/creature/CreatureObject.h"
+#include "server/zone/objects/tangible/weapon/WeaponObject.h"
+#include "server/zone/objects/tangible/component/lightsaber/LightsaberCrystalComponent.h"
+
+int SaberInventoryContainerComponent::canAddObject(SceneObject* sceneObject, SceneObject* object, int containmentType, String& errorDescription) const {
+
+	ManagedReference<SceneObject*> p = sceneObject->getParent().get();
+
+	if (p != nullptr){
+		int containment = p->getContainmentType();
+
+		if (containment == 4) {
+			errorDescription = "@jedi_spam:saber_not_while_equpped";
+			return TransferErrorCode::INVALIDTYPE;
+		}
+	}
+
+	if (!object->isLightsaberCrystalObject()) {
+		errorDescription = "@jedi_spam:saber_not_crystal";
+		return TransferErrorCode::INVALIDTYPE;
+	}
+
+	LightsaberCrystalComponent* crystal = cast<LightsaberCrystalComponent*> (object);
+
+	if (crystal->getOwnerID() == 0) {
+		errorDescription = "@jedi_spam:saber_crystal_not_tuned";
+		return TransferErrorCode::INVALIDTYPE;
+	}
+
+	ManagedReference<CreatureObject*> creature = crystal->getParentRecursively(SceneObjectType::PLAYERCREATURE).castTo<CreatureObject*>();
+
+	if (creature == nullptr || crystal->getOwnerID() != creature->getObjectID()){
+		errorDescription = "@jedi_spam:saber_crystal_not_owner";
+		return TransferErrorCode::INVALIDTYPE;
+	}
+
+	if (crystal->isDestroyed()) {
+		errorDescription = "You cannot add a broken crystal to your lightsaber.";
+		return TransferErrorCode::INVALIDTYPE;
+	}
+
+	if (sceneObject->getContainerObjectsSize() >= sceneObject->getContainerVolumeLimit()) {
+		errorDescription = "@container_error_message:container03"; //This container is full.
+		return TransferErrorCode::CONTAINERFULL;
+	}
+
+	for (int i = 0; i < sceneObject->getContainerObjectsSize(); i++) {
+		Reference<LightsaberCrystalComponent*> crystalInside =  sceneObject->getContainerObject(i).castTo<LightsaberCrystalComponent*>();
+
+		if (crystal->getColor() != 31 && crystalInside->getColor() != 31) {
+				errorDescription = "@jedi_spam:saber_already_has_color";
+				return TransferErrorCode::INVALIDTYPE;
+		}
+	}
+
+	return 0;
+}
+
+/**
+ * Is called when this object has been inserted with an object
+ * @param object object that has been inserted
+ */
+int SaberInventoryContainerComponent::notifyObjectInserted(SceneObject* sceneObject, SceneObject* object) const {
+	ManagedReference<WeaponObject*> weao = cast<WeaponObject*>( sceneObject->getParent().get().get());
+
+	// The inventory is temporarily parentless while factory cloning recreates
+	// its children. The cloned weapon reconciles after the subtree is attached.
+	if (weao == nullptr)
+		return sceneObject->notifyObjectInserted(object);
+
+	Locker locker(weao);
+
+	if (weao->isJediWeapon()) {
+		ManagedReference<LightsaberCrystalComponent*> crystal = cast<LightsaberCrystalComponent*>( object);
+		crystal->validateCrystalStats();
+		if (JediCrystal::hasStats(crystal.get())){
+			weao->adjustSaberCrystalStats(crystal, 1.f);
+			// This insertion already used corrected stats. Do not replay an old
+			// crystal repair delta when the weapon is loaded on a later login.
+			if (crystal->getLuaStringData("vlu_crystal_bounds_v1") == "1")
+				weao->setLuaStringData("vlu_crystal_applied_" + String::valueOf(crystal->getObjectID()), "1");
+		}
+
+		if (crystal->getColor() != 31) {
+			int color = crystal->getColor();
+			weao->setBladeColor(color);
+			weao->setCustomizationVariable("/private/index_color_blade", color, true);
+		}
+	}
+
+	return sceneObject->notifyObjectInserted(object);
+}
+
+/**
+ * Is called when an object was removed
+ * @param object object that has been inserted
+ */
+int SaberInventoryContainerComponent::notifyObjectRemoved(SceneObject* sceneObject, SceneObject* object, SceneObject* destination) const {
+	ManagedReference<WeaponObject*> weao = cast<WeaponObject*>( sceneObject->getParent().get().get());
+
+		if (weao->isJediWeapon()) {
+			ManagedReference<LightsaberCrystalComponent*> crystal = cast<LightsaberCrystalComponent*>( object);
+
+			if (crystal->isDestroyed()) {
+				return sceneObject->notifyObjectRemoved(object);
+			}
+
+			Locker locker(weao);
+
+			if (JediCrystal::hasStats(crystal.get())){
+				weao->adjustSaberCrystalStats(crystal, -1.f);
+			}
+
+			if (crystal->getColor() != 31) {
+				weao->setBladeColor(31);
+				weao->setCustomizationVariable("/private/index_color_blade", 31, true);
+			}
+		}
+
+	return sceneObject->notifyObjectRemoved(object);
+}
+
+bool SaberInventoryContainerComponent::checkContainerPermission(SceneObject* sceneObject, CreatureObject* creature, uint16 permission) const {
+	ManagedReference<WeaponObject*> saber = cast<WeaponObject*>( sceneObject->getParent().get().get());
+
+	if (saber == nullptr)
+		return false;
+
+
+	if (saber->isJediWeapon() && saber->isEquipped()) {
+		ManagedReference<CreatureObject*> player = saber->getParentRecursively(SceneObjectType::PLAYERCREATURE).castTo<CreatureObject*>();
+
+		if (player == nullptr)
+			return false;
+
+		player->sendSystemMessage("@jedi_spam:saber_not_while_equpped"); // You cannot modify the crystals in this lightsaber while it is equipped.
+
+		return false;
+	}
+
+	return ContainerComponent::checkContainerPermission(sceneObject, creature, permission);
+}

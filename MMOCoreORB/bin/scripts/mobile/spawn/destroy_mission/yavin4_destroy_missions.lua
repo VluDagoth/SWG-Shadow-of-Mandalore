@@ -1,0 +1,123 @@
+yavin4_destroy_missions = {
+	minLevelCeiling = 25,
+
+	lairSpawns = {
+		{
+			lairTemplateName = "yavin4_tanc_mite_lair_neutral_medium",
+			minDifficulty = 7,
+			maxDifficulty = 11,
+			size = 25,
+		},
+		{
+			lairTemplateName = "yavin4_gackle_bat_lair_neutral_boss_01",
+			minDifficulty = 8,
+			maxDifficulty = 12,
+			size = 25,
+		},
+		{
+			lairTemplateName = "yavin4_spined_puc_lair_neutral_medium",
+			minDifficulty = 12,
+			maxDifficulty = 16,
+			size = 25,
+		},
+		{
+			lairTemplateName = "yavin4_stintaril_lair_neutral_medium",
+			minDifficulty = 12,
+			maxDifficulty = 16,
+			size = 20,
+		},
+		{
+			lairTemplateName = "yavin4_choku_lair_neutral_medium",
+			minDifficulty = 14,
+			maxDifficulty = 18,
+			size = 25,
+		},
+		{
+			lairTemplateName = "yavin4_whisper_bird_male_neutral_medium_boss_01",
+			minDifficulty = 14,
+			maxDifficulty = 18,
+			size = 25,
+		},
+		{
+			lairTemplateName = "yavin4_kliknik_kliknik_neutral_medium_boss_01",
+			minDifficulty = 16,
+			maxDifficulty = 20,
+			size = 25,
+		},
+		{ lairTemplateName = "force_ascendant_regular_yavin4_hutt_expedition_force_camp_hutt_medium_theater_low", minDifficulty = 1, maxDifficulty = 49, size = 25 },
+		{ lairTemplateName = "force_ascendant_regular_yavin4_hutt_expedition_force_camp_hutt_medium_theater_medium", minDifficulty = 50, maxDifficulty = 80, size = 25 },
+		{ lairTemplateName = "force_ascendant_regular_yavin4_hutt_expedition_force_camp_hutt_medium_theater_hard", minDifficulty = 120, maxDifficulty = 300, size = 25 },
+		{
+			lairTemplateName = "yavin4_mamien_lair_neutral_boss_03",
+			minDifficulty = 17,
+			maxDifficulty = 21,
+			size = 25,
+		},
+		{
+			lairTemplateName = "yavin4_skreeg_lair_neutral_hard",
+			minDifficulty = 20,
+			maxDifficulty = 24,
+			size = 25,
+		},
+		{
+			lairTemplateName = "yavin4_angler_lair_neutral_medium",
+			minDifficulty = 20,
+			maxDifficulty = 24,
+			size = 25,
+		},
+		{
+			lairTemplateName = "yavin4_mawgax_male_neutral_medium_boss_01",
+			minDifficulty = 22,
+			maxDifficulty = 26,
+			size = 25,
+		},
+		{
+			lairTemplateName = "yavin4_tybis_lair_neutral_medium",
+			minDifficulty = 22,
+			maxDifficulty = 26,
+			size = 25,
+		},
+		{
+			lairTemplateName = "yavin4_crystal_snake_lair_neutral_medium",
+			minDifficulty = 23,
+			maxDifficulty = 27,
+			size = 25,
+		},
+		{
+			lairTemplateName = "yavin4_crystal_snake_giant_neutral_medium_boss_01",
+			minDifficulty = 29,
+			maxDifficulty = 33,
+			size = 25,
+		},
+		{
+			lairTemplateName = "yavin4_mawgax_lair_neutral_medium",
+			minDifficulty = 30,
+			maxDifficulty = 34,
+			size = 25,
+		},
+		{
+			lairTemplateName = "yavin4_angler_giant_neutral_medium_boss_01",
+			minDifficulty = 33,
+			maxDifficulty = 37,
+			size = 25,
+		},
+		{ lairTemplateName = "global_black_sun_high_value_neutral_none", minDifficulty = 80, maxDifficulty = 90, size = 30 },
+		{ lairTemplateName = "global_black_sun_high_value_neutral_none_low", minDifficulty = 1, maxDifficulty = 49, size = 30 },
+		{ lairTemplateName = "global_black_sun_high_value_neutral_none_medium", minDifficulty = 50, maxDifficulty = 80, size = 30 },
+		{ lairTemplateName = "global_black_sun_high_value_neutral_none_hard", minDifficulty = 120, maxDifficulty = 300, size = 30 },
+		{ lairTemplateName = "global_death_watch_high_value_neutral_none", minDifficulty = 90, maxDifficulty = 100, size = 30 },
+		{ lairTemplateName = "global_death_watch_high_value_neutral_none_low", minDifficulty = 1, maxDifficulty = 49, size = 30 },
+		{ lairTemplateName = "global_death_watch_high_value_neutral_none_medium", minDifficulty = 50, maxDifficulty = 80, size = 30 },
+		{ lairTemplateName = "global_death_watch_high_value_neutral_none_hard", minDifficulty = 120, maxDifficulty = 300, size = 30 },
+		{ lairTemplateName = "global_hutt_expeditionary_force_high_value_neutral_none", minDifficulty = 180, maxDifficulty = 220, size = 35 },
+		{ lairTemplateName = "global_hutt_expeditionary_force_high_value_neutral_none_low", minDifficulty = 1, maxDifficulty = 49, size = 35 },
+		{ lairTemplateName = "global_hutt_expeditionary_force_high_value_neutral_none_medium", minDifficulty = 50, maxDifficulty = 80, size = 35 },
+		{ lairTemplateName = "global_hutt_expeditionary_force_high_value_neutral_none_hard", minDifficulty = 120, maxDifficulty = 300, size = 35 },
+		{ lairTemplateName = "yavin4_grueling_acklay_neutral_large", minDifficulty = 300, maxDifficulty = 301, size = 45 },
+		{ lairTemplateName = "force_ascendant_regular_yavin4_geonosian_warrior_strike_team_neutral_none_low", minDifficulty = 1, maxDifficulty = 49, size = 35 },
+		{ lairTemplateName = "force_ascendant_regular_yavin4_geonosian_warrior_strike_team_neutral_none_medium", minDifficulty = 50, maxDifficulty = 80, size = 35 },
+		{ lairTemplateName = "force_ascendant_regular_yavin4_geonosian_warrior_strike_team_neutral_none_hard", minDifficulty = 120, maxDifficulty = 300, size = 35 },
+	}
+}
+
+addDestroyMissionGroup("yavin4_destroy_missions", yavin4_destroy_missions);

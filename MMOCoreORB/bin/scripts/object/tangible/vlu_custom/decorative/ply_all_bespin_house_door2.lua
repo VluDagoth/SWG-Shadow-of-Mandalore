@@ -1,0 +1,5 @@
+-- Inert decorative port; no donor event or administrative behavior.
+object_tangible_tarkin_custom_decorative_ply_all_bespin_house_door2 = object_tangible_tarkin_custom_decorative_shared_ply_all_bespin_house_door2:new {
+	objectMenuComponent = "TangibleObjectMenuComponent"
+}
+ObjectTemplates:addTemplate(object_tangible_tarkin_custom_decorative_ply_all_bespin_house_door2, "object/tangible/tarkin_custom/decorative/ply_all_bespin_house_door2.iff")
