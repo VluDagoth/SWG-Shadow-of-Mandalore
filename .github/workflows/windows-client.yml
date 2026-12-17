@@ -52,6 +52,75 @@ jobs:
               with p.open('xb') as fp:
                   fp.write(data)
           print('Verified', rev, len(files), 'files')
+          """Apply the SoM chat change after verifying the pinned upstream source."""
+          from pathlib import Path
+
+
+          def apply(root):
+              def replace(path, old, new):
+                  text = path.read_text(encoding="utf-8")
+                  if text.count(old) != 1:
+                      raise ValueError("Unexpected client source in " + path.name)
+                  path.write_bytes(text.replace(old, new).encode("utf-8"))
+
+              chat = Path(root) / "src/client/cuiGame/chat"
+              cpp = chat / "CuiCommandTableParser.cpp"
+              header = cpp.with_suffix(".h")
+              # Both messages carry the local PlayerObject. Use the same identity check.
+              replace(header, 'a jedi) and "csr" (unless the CSR config flag is set) are left out.',
+                      'a jedi) and ungranted staff commands are left out by default.')
+              old = "void onJediStateChanged(const PlayerObject &player);"
+              replace(header, old, "void onPlayerStateChanged(const PlayerObject &player);")
+              replace(cpp, "void CuiCommandTableParser::onJediStateChanged(",
+                      "void CuiCommandTableParser::onPlayerStateChanged(")
+              callback = "    m_callback->connect(*this, &CuiCommandTableParser::onJediStateChanged, static_cast<SwgCuiCharacterMessages::JediStateChanged *>(nullptr));"
+              binding = callback.replace("onJediStateChanged", "onPlayerStateChanged")
+              replace(cpp, callback, binding + "\n" + binding.replace("::JediStateChanged", "::CommandsChanged"))
+              replace(cpp, "    const bool isJedi =", """    // SoM sends staff mode and individual command names in the owner's ability list.
+              // Fold names once per rebuild, matching the server's case-insensitive lookup.
+              std::vector<std::string> staffCommands;
+              if (!csrEnabled && playerObject && playerObject->hasCommand("admin"))
+                  for (const auto &ability : playerObject->getCommands())
+                      staffCommands.push_back(Unicode::toLower(ability));
+              const bool isJedi =""")
+              replace(cpp, '#include "UnicodeUtils.h"', '#include "UnicodeUtils.h"\n#include <algorithm>\n#include <vector>')
+              replace(cpp, "if (!csrEnabled && group == s_csrHash)", """if (!csrEnabled && group == s_csrHash &&
+                      std::find(staffCommands.begin(), staffCommands.end(), Unicode::toLower(command.m_commandName)) == staffCommands.end())""")
+
+              test = Path(root) / "tests/w18_01/w18_01_command_table_parser_test.cpp"
+              replace(test, "    delete other;", """    // Staff grants can arrive or be withdrawn after chat is already open.
+              registerCommand("gmRevive", "csr");
+              {
+                  ClientCommandQueue::install();
+                  queueHost.sent.clear();
+                  CuiCommandTableParser parser;
+                  CHECK(!found(parser, "gmrevive"));
+                  player->addCommand("gmrevive");
+                  SwgCuiCharacterMessages::emitCommandsChanged(*player);
+                  CHECK(!found(parser, "gmrevive"));
+                  player->addCommand("admin");
+                  SwgCuiCharacterMessages::emitCommandsChanged(*player);
+                  CHECK(!found(parser, "csrcmd"));
+                  CHECK(!found(parser, "hiddencmd"));
+                  CHECK(found(parser, "gmrevive buff area 10"));
+                  CHECK(queueHost.sent.size() == 1);
+                  if (!queueHost.sent.empty()) {
+                      CHECK_EQ(queueHost.sent[0].hash, Crc::normalizeAndCalculate("gmrevive"));
+                      CHECK_STR(queueHost.sent[0].params.c_str(), "buff area 10");
+                  }
+                  player->removeCommand("gmrevive");
+                  SwgCuiCharacterMessages::emitCommandsChanged(*player);
+                  CHECK(!found(parser, "gmrevive"));
+                  player->addCommand("gmRevive");
+                  SwgCuiCharacterMessages::emitCommandsChanged(*player);
+                  CHECK(found(parser, "gmRevive"));
+                  player->removeCommand("admin");
+                  SwgCuiCharacterMessages::emitCommandsChanged(*player);
+                  CHECK(!found(parser, "gmrevive"));
+              }
+
+              delete other;""")
+          apply(pathlib.Path('s'))
 
       - name: Build compiler helper
         shell: powershell
@@ -90,6 +159,8 @@ jobs:
               target.parent.mkdir(parents=True, exist_ok=True)
               shutil.copyfile(p, target)
               print(sha256(target.read_bytes()).hexdigest(), name)
+          parser = root/'src/client/cuiGame/chat/CuiCommandTableParser.cpp'
+          Path('test-files/parser.sha256').write_bytes(sha256(parser.read_bytes()).hexdigest().encode('ascii'))
           Path('test-files/NOTICE.txt').write_text(
               'Unsigned test binaries. No game data included.\n'
               'This software is based in part on the work of the Independent JPEG Group.\n',
