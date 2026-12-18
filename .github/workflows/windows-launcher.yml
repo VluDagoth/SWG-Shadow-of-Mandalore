@@ -19,8 +19,8 @@ jobs:
     env:
       DRAFT_ID: '480153260'
       DRAFT_TAG: som-launcher-2026.12.13.1-staging
-      KIT_ID: '896349945'
-      KIT_SHA256: 4fddecb1d8ac59355ef91c91642cd0283488ad324df9891bd588d2b3acc35c33
+      KIT_ID: '899026821'
+      KIT_SHA256: c60878a72baef7d2bd067e43da317aadf7c5b9ba12e714987e9d278459a42b02
     steps:
       - name: Verify draft and pinned installer inputs
         env:
@@ -55,12 +55,12 @@ jobs:
       - name: Package unsigned candidate
         run: |
           import os, pathlib, subprocess
-          p = subprocess.run(['powershell.exe', '-NoProfile', '-NonInteractive', '-File', 'windows-installer/build.ps1', '-Production', '-Revision', '2'],
+          p = subprocess.run(['powershell.exe', '-NoProfile', '-NonInteractive', '-File', 'windows-installer/build.ps1', '-Production', '-Revision', '1'],
                              cwd='kit', stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
           if p.returncode:
               pathlib.Path('failure.txt').write_bytes(p.stdout[-24000:])
               raise SystemExit('Packaging failed')
-          exe = pathlib.Path('kit/artifacts/msi-som-release-r2/SWG_SOM_launcher_20261217_r2.exe')
+          exe = pathlib.Path('kit/artifacts/msi-som-release-r1/SWG_SOM_launcher_20261218_r1.exe')
           if not 0 < exe.stat().st_size < 128 * 1024**2:
               raise SystemExit('Unexpected installer size')
           exe.rename('SoM-x64-unsigned-' + os.environ['GITHUB_RUN_ID'] + '.exe')
