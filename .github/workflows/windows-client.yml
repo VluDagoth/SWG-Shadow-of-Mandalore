@@ -120,7 +120,260 @@ jobs:
               }
 
               delete other;""")
+          """Adapt the verified x64 source. No changes to creature names or PvP state."""
+          from pathlib import Path
+
+          FILES = (
+              "tests/cuiOverlays/CMakeLists.txt",
+              "tests/cuiOverlays/test_faction_tags.cpp",
+              "src/shared/foundation/SomFactionTags.h",
+              "src/client/game/core/GroundSceneReceiver.cpp",
+              "src/client/cuiGame/overlays/CuiOverlayHost.h",
+              "src/client/cuiGame/hosts/OverlayScreenHost.cpp",
+              "src/client/cuiGame/overlays/CuiObjectTextManager.cpp",
+              "src/client/swgUserInterface/core/GroundHudServices.cpp",
+              "src/client/swgUserInterface/character/SwgCuiCharacterSheet.cpp",
+              "src/client/swgUserInterface/examine/SwgCuiExamine.cpp",
+              "src/client/swgUserInterface/examine/SwgCuiInventoryInfo.cpp",
+              "src/client/swgUserInterface/examine/SwgCuiInventoryInfo.h",
+          )
+
+
+          def edit(path, old, new):
+              raw = path.read_bytes()
+              ending = b"\r\n" if b"\r\n" in raw else b"\n"
+              before, after = (s.encode().replace(b"\n", ending) for s in (old, new))
+              if raw.count(before) != 1:
+                  raise ValueError("Unexpected client source in " + path.name + ": " + old[:50])
+              path.write_bytes(raw.replace(before, after))
+
+
+          def apply_tags(root, header, checks):
+              registration, test, dest, receiver, overlay, host, names, hud, sheet, examine, info, pane = (Path(root)/p for p in FILES)
+              with dest.open("xb") as f:
+                  f.write(header)
+
+              with test.open("xb") as f:
+                  f.write(checks)
+              with registration.open("ab") as f:
+                  f.write(b"""
+          add_executable(cuioverlays_faction_tags test_faction_tags.cpp ${SWG_COV_ROOT}/src/shared/foundation/Crc.cpp)
+          target_include_directories(cuioverlays_faction_tags PRIVATE ${SWG_COV_ROOT}/src/shared/foundation)
+          add_test(NAME cuioverlays_faction_tags COMMAND cuioverlays_faction_tags)
+          """)
+
+              for path in (receiver, host, names, hud, examine, info):
+                  first = next(line for line in path.read_text().splitlines() if line.startswith("#include "))
+                  edit(path, first, first + '\n#include "SomFactionTags.h"')
+              edit(receiver, '    connectToMessage("UpdatePvpStatusMessage");',
+                   '''    SomFactionTags::display().reset();
+              connectToMessage("VluAlliedDisplay");
+              connectToMessage("UpdatePvpStatusMessage");''')
+              edit(receiver, '        Game::cleanupScene();',
+                   '        SomFactionTags::display().reset();\n        Game::cleanupScene();')
+              edit(receiver, '        else if (message.isType("UpdatePvpStatusMessage"))',
+                   '''        else if (message.isType("VluAlliedDisplay"))
+                  {
+                      const Object *const local = Game::getPlayer();
+                      const auto &bytes = envelope->getBytes();
+                      if (local)
+                          SomFactionTags::display().receive(bytes.getBuffer(), bytes.getSize(), local->getNetworkId().getValue());
+                  }
+                  else if (message.isType("UpdatePvpStatusMessage"))''')
+
+              # Keep the separate alliance mask on the temporary overlay snapshot only.
+              edit(overlay, '        uint32_t pvpFaction;', '        unsigned alliedTags = 0;\n        uint32_t pvpFaction;')
+              edit(host, '                info.guildId = creature->getGuildId();',
+                   '''                if (const Object *const viewer = Game::getPlayer())
+                              info.alliedTags = SomFactionTags::display().lookup(viewer->getNetworkId().getValue(), info.id);
+                          info.guildId = creature->getGuildId();''')
+              edit(names, '    if (creature.guildId != 0)',
+                   '''    if (creature.alliedTags)
+                  text += Unicode::narrowToWide(SomFactionTags::label(creature.alliedTags));
+              if (creature.guildId != 0)''')
+              for expr in ('getObjFactionIcon(object.pvpFaction)', 'tangible ? getObjFactionIcon(object.pvpFaction) : nullptr'):
+                  indent = ' ' * (20 if expr.startswith('tangible') else 16)
+                  edit(names, indent + 'UIImageStyle *const factionIcon = ' + expr + ';',
+                       indent + 'UIImageStyle *const factionIcon = creature && object.alliedTags\n' +
+                       indent + '    ? SomFactionTags::icon(object.pvpFaction, object.alliedTags, &CuiObjectTextManager::getObjFactionIcon)\n' +
+                       indent + '    : (' + expr + ');')
+              edit(hud, '            out.name = toUi(clientObject->getLocalizedName());',
+                   '''            out.name = toUi(clientObject->getLocalizedName());
+                      const Object *const viewer = Game::getPlayer();
+                      if (creature && viewer)
+                      {
+                          const unsigned tags = SomFactionTags::display().lookup(viewer->getNetworkId().getValue(), id.getValue());
+                          if (tags)
+                              out.name += toUi(Unicode::narrowToWide(SomFactionTags::label(tags)));
+                      }''')
+              # Explicitly handle Core's membership aliases, independently of numeric standing.
+              edit(sheet, '        StringId(cs_factionNamesTable, key).localize(name);',
+                   '''        if (key == "0_vlu_3_death_watch_member")
+                      name = Unicode::narrowToWide("Death Watch (Member)");
+                  else if (key == "0_vlu_4_black_sun_member")
+                      name = Unicode::narrowToWide("Black Sun (Member)");
+                  else
+                      StringId(cs_factionNamesTable, key).localize(name);''')
+
+              # Click and Examine are independent. An inspect window can outlive the
+              # look-at target. Use normal overhead rendering and its duplicate filter.
+              edit(examine, '    CuiMediator::update(deltaTimeSecs);', '''    CuiMediator::update(deltaTimeSecs);
+              const Object *const subject = m_info->getObject();
+              SomFactionTags::display().examine(this, subject ? subject->getNetworkId().getValue() : 0);''')
+              for method in ('SwgCuiExamine::~SwgCuiExamine()', 'void SwgCuiExamine::performDeactivate()'):
+                  edit(examine, method + '\n{', method + '\n{\n    SomFactionTags::display().examine(this, 0);')
+              edit(names, '    const ObjectHandle cameraCell = cameraInfo.parentCell;\n    const Vector cameraPosition = cameraInfo.o2w.getPosition_p();\n    const float frameTime = host.getFrameTime();',
+                   '''    const ObjectHandle cameraCell = cameraInfo.parentCell;
+              const Vector cameraPosition = cameraInfo.o2w.getPosition_p();
+              const float frameTime = host.getFrameTime();
+
+              // A selected or examined ally still needs a nameplate with "show all
+              // player names" off. Never force a hidden object or bypass line of sight.
+              SomFactionTags::display().focus(playerInfo.id, playerInfo.lookAtTargetId, [&](SomFactionTags::Id id) {
+                  const ObjectHandle subject = host.findObject(static_cast<int64_t>(id));
+                  CuiOverlay::ObjectInfo info;
+                  float timeFactor = 0.0f;
+                  if (subject && host.describe(subject, info) && info.isInWorld && info.isCreature &&
+                      info.alliedTags && canSee(cameraPosition, cameraCell, subject, timeFactor))
+                      setNameRender(subject, true, 0.0f, 1.0f, false);
+              });''')
+
+              # An Examine window can open before the first membership message, or
+              # remain open across a revocation. Update the label without re-requesting
+              # guild, biography or badge information from the server.
+              edit(pane, '    void setPlayerCreature(Object *creatureObject);',
+                   '''    unsigned m_shownMemberships = 0;
+              void setPlayerCreature(Object *creatureObject);''')
+              edit(info, '    if (clientObject && m_properties->updateAndCompareFromObject(*clientObject))',
+                   '''    if (const auto *creature = dynamic_cast<const CreatureObject *>(object))
+              {
+                  const auto tags = SomFactionTags::display().forActiveViewer(creature->getNetworkId().getValue());
+                  if (tags != m_shownMemberships && creature->getPlayerObject())
+                      updateDescription();
+              }
+              if (clientObject && m_properties->updateAndCompareFromObject(*clientObject))''')
+              edit(info, '        m_label->SetLocalText(creature->getLocalizedName());',
+                   '''    {
+                  m_shownMemberships = SomFactionTags::display().forActiveViewer(creature->getNetworkId().getValue());
+                  m_label->SetLocalText(creature->getLocalizedName() +
+                      CuiTextUtils::wide(SomFactionTags::label(m_shownMemberships)));
+              }''')
+          """Connect the x64 chat command to the UI queue that owns /pause."""
+          from pathlib import Path
+
+          MACRO_FILES = (
+              "src/client/swgUserInterface/chat/CuiConsoleHelper.cpp",
+              "src/client/swgUserInterface/chat/CuiConsoleHelper.h",
+              "src/client/cuiGame/hosts/MediatorHostBindings.cpp",
+              "tests/swgCuiChatScreens/w9_09_parsers_unit_test.cpp",
+          )
+
+
+          def apply_dump(root, edit):
+              console, header, hosts, checks = (Path(root)/name for name in MACRO_FILES)
+              # The long command can also be dispatched directly by the command table.
+              edit(hosts, '#include "CommandCppFuncs.h"',
+                   '#include "CommandCppFuncs.h"\n#include "CuiConsoleHelper.h"')
+              edit(hosts, '    ClientMacroManager::setHost(&s_macroHost);',
+                   '''    CommandCppFuncs::services().dumpPausedCommandChains = &CuiConsoleHelper::dumpPausedCommands;
+              ClientMacroManager::setHost(&s_macroHost);''')
+
+              edit(header, 'recursionCheckStack, bool addToHistory = true);', 'recursionCheckStack, bool addToHistory = true, bool resumed = false);')
+              edit(console, '    std::list<PausedCommand> s_pausedCommands;',
+                   '''    std::list<PausedCommand> s_pausedCommands;
+              unsigned s_dumpGeneration = 0;''')
+              edit(console, '    s_pausedCommands.clear();', '''    ++s_dumpGeneration;
+              s_pausedCommands.clear();''')
+              edit(console, 'bool addToHistory)\n{\n    if (istr.empty())', '''bool addToHistory, bool resumed)
+          {
+              const unsigned startGeneration = s_dumpGeneration;
+              if (istr.empty())''')
+              edit(console, '                retval = processInputLine(cmd) || retval;', '''            {
+                          retval = processInputLine(cmd) || retval;
+                          // A resumed chain can cancel itself, including its next /pause.
+                          if (resumed && startGeneration != s_dumpGeneration)
+                              return true;
+                      }''')
+              # Do not depend on a command-table prefix match or the server's skill grants.
+              edit(console, '    // echo the raw command', '''    // Match the entire trimmed slash command. Leave chat text and longer names alone.
+              if (istr[0] == '/')
+              {
+                  const String_t command = Unicode::toLower(istr);
+                  if (command == wide("/dump") || command == wide("/dumppausedcommands"))
+                  {
+                      const int count = dumpPausedCommands();
+                      sendFakeSystemMessage(count ? wide("Stopped paused macro commands.") : wide("No paused macro commands."));
+                      return true;
+                  }
+              }
+
+              // echo the raw command''')
+              source = console.read_text()
+              begin = source.index("    // The loop is the binary's, quirks included:")
+              end = source.index("\n}", begin)
+              edit(console, source[begin:end], '''    // Process each original node at most once. A callback may clear this
+              // queue or enqueue another iteration of its macro, even with /pause 0.
+              const unsigned startGeneration = s_dumpGeneration;
+              for (size_t remaining = s_pausedCommands.size(); remaining && !s_pausedCommands.empty(); --remaining)
+              {
+                  auto it = s_pausedCommands.begin();
+                  it->time -= deltaTimeSecs;
+                  if (!(it->time <= 0.0f))
+                  {
+                      s_pausedCommands.splice(s_pausedCommands.end(), s_pausedCommands, it);
+                      continue;
+                  }
+                  // The callback owns its arguments until it returns. /dump can erase
+                  // every waiting node without invalidating the running line or stack.
+                  std::list<PausedCommand> running;
+                  running.splice(running.begin(), s_pausedCommands, it);
+                  s_cuiConsoleHelper->processInput(running.front().line, running.front().recursion, false, true);
+                  if (s_dumpGeneration != startGeneration || !s_cuiConsoleHelper)
+                      break;
+              }''')
+
+              edit(checks, '            // dumpPausedCommands drops them', '''            // Both typed spellings must work without any command-table entries.
+                      auto enter = [&](const char *line) {
+                          f.type(line);
+                          f.helper->OnMessage(f.input, f.key(UIMessage::Enter));
+                      };
+                      f.strategy.lines.clear();
+                      enter("/pause 1;/macro first");
+                      enter("/pause 2;/macro second");
+                      CHECK_EQ(CuiConsoleHelper::getPausedCommandCount(), static_cast<size_t>(2));
+                      enter("  /DuMp  ");
+                      CuiConsoleHelper::update(5.0f);
+                      CHECK(f.strategy.lines.empty());
+                      CHECK_EQ(CuiConsoleHelper::getPausedCommandCount(), static_cast<size_t>(0));
+                      enter("/dump");
+                      enter("/dumpster");
+                      enter("/say /dump");
+                      CHECK_EQ(f.strategy.lines.size(), static_cast<size_t>(2));
+                      f.strategy.lines.clear();
+                      enter("/pause 1;/dump;/pause 1;/macro noRestart");
+                      enter("/pause 1;/macro other");
+                      CuiConsoleHelper::update(2.0f);
+                      CuiConsoleHelper::update(2.0f);
+                      CHECK(f.strategy.lines.empty());
+                      CHECK_EQ(CuiConsoleHelper::getPausedCommandCount(), static_cast<size_t>(0));
+                      enter("/pause 0;/pause 0;nextFrame");
+                      CuiConsoleHelper::update(1.0f);
+                      CHECK(f.strategy.lines.empty());
+                      enter("/dumpPausedCommands");
+                      CuiConsoleHelper::update(1.0f);
+                      CHECK(f.strategy.lines.empty());
+                      enter("/pause 0;newMacro");
+                      CuiConsoleHelper::update(1.0f);
+                      CHECK_EQ(f.strategy.lines.size(), static_cast<size_t>(1));
+                      // dumpPausedCommands drops them''')
+          TAG_HEADER = b'#pragma once\n\n// Presentation only. Entries come from Core\'s viewer-specific VluAlliedDisplayMessage.\n// Both dispatch and HUD rendering use the client game loop.\n#include "Crc.h"\n#include <chrono>\n#include <cstddef>\n#include <cstdint>\n#include <map>\n\nnamespace SomFactionTags {\nusing Clock = std::chrono::steady_clock;\nusing Id = std::uint64_t;\n\ninline Id little(const std::uint8_t *p, unsigned count) {\n    Id result = 0;\n    for (unsigned i = 0; i != count; ++i)\n        result |= Id(p[i]) << (8 * i);\n    return result;\n}\n\nclass Display {\n    struct Entry {\n        std::uint32_t revision;\n        unsigned memberships;\n        Clock::time_point expires;\n    };\n    std::map<Id, Entry> entries;\n    Id viewer = 0;\n    // More than one Examine window may be open. Keys identify the window,\n    // never a game object, and are never dereferenced.\n    std::map<const void *, Id> windows;\npublic:\n    void reset() {\n        entries.clear();\n        windows.clear();\n        viewer = 0;\n    }\n\n    bool receive(const std::uint8_t *p, std::size_t length, Id local, Clock::time_point now = Clock::now()) {\n        // The envelope includes the six-byte network header and a 36-byte VLUE body.\n        if (!p || length != 42 || little(p, 2) != 2 || little(p + 2, 4) != 0xeaa31855u ||\n            little(p + 6, 4) != 0x45554c56u || little(p + 10, 2) != 1 || little(p + 12, 2) != 36)\n            return false;\n        const Id owner = little(p + 14, 8), target = little(p + 22, 8);\n        const auto sequence = static_cast<std::uint32_t>(little(p + 30, 4));\n        const auto lease = little(p + 38, 4);\n        // Bits 2 and 3 describe radar disguises. They never grant affiliations.\n        if (!owner || owner != local || !target || !sequence || p[34] >= 12 ||\n            little(p + 35, 3) || !lease || lease > 30000)\n            return false;\n        if (viewer != owner) {\n            reset();\n            viewer = owner;\n        }\n        const auto old = entries.find(target);\n        if (old != entries.end()) {\n            const std::uint32_t distance = sequence - old->second.revision;\n            if (!distance || distance >= 0x80000000u)\n                return false;\n        } else if (entries.size() >= 4096) {\n            for (auto it = entries.begin(); it != entries.end(); ) {\n                if (it->second.expires <= now)\n                    it = entries.erase(it);\n                else\n                    ++it;\n            }\n            if (entries.size() >= 4096)\n                return false;\n        }\n        // Remember explicit zeroes too, so a delayed packet cannot undo a leave.\n        entries[target] = {sequence, p[34] & 3u, now + std::chrono::milliseconds(lease)};\n        return true;\n    }\n\n    void examine(const void *window, Id target) {\n        if (target)\n            windows[window] = target;\n        else\n            windows.erase(window);\n    }\n\n    unsigned forActiveViewer(Id target, Clock::time_point now = Clock::now()) const {\n        return lookup(viewer, target, now);\n    }\n\n    template<typename Show>\n    void focus(Id local, Id selected, Show show, Clock::time_point now = Clock::now()) const {\n        if (!local || local != viewer)\n            return;\n        if (selected != local && lookup(local, selected, now))\n            show(selected);\n        for (const auto &pair : windows) {\n            const Id target = pair.second;\n            if (target != local && target != selected && lookup(local, target, now))\n                show(target);\n        }\n    }\n\n    unsigned lookup(Id local, Id target, Clock::time_point now = Clock::now()) const {\n        if (!local || local != viewer)\n            return 0;\n        const auto it = entries.find(target);\n        return it != entries.end() && it->second.expires > now ? it->second.memberships : 0;\n    }\n};\n\ninline Display &display() {\n    static Display instance;\n    return instance;\n}\n\ninline const char *label(unsigned mask) {\n    switch (mask) {\n        case 1: return " [Death Watch]";\n        case 2: return " [Black Sun]";\n        case 3: return " [Death Watch] [Black Sun]";\n        default: return "";\n    }\n}\n\n// The live UI atlas includes neutral, Imperial and Rebel versions of all three badges.\ninline std::uint32_t composite(std::uint32_t existing, unsigned mask) {\n    if (!mask || mask > 3)\n        return existing;\n    unsigned base = 0;\n    if (existing == Crc::calculate("imperial") || existing == Crc::calculate("unattackableimperial"))\n        base = 1;\n    else if (existing == Crc::calculate("rebel") || existing == Crc::calculate("unattackablerebel"))\n        base = 2;\n    else if (existing)\n        return existing;\n    static const std::uint32_t icons[][3] = {\n        {Crc::calculate("vlu_allied_0_1"), Crc::calculate("vlu_allied_0_2"), Crc::calculate("vlu_allied_0_3")},\n        {Crc::calculate("vlu_allied_1_1"), Crc::calculate("vlu_allied_1_2"), Crc::calculate("vlu_allied_1_3")},\n        {Crc::calculate("vlu_allied_2_1"), Crc::calculate("vlu_allied_2_2"), Crc::calculate("vlu_allied_2_3")}\n    };\n    return icons[base][mask - 1];\n}\n\n// Use the same lookup for selected, examined and ordinary overhead names.\n// An unknown PvP value without a style must not suppress the independent icon.\ntemplate<typename Lookup>\ninline auto icon(std::uint32_t faction, unsigned mask, Lookup lookup) {\n    const auto original = lookup(faction);\n    if (mask && mask <= 3) {\n        const auto combined = lookup(composite(faction, mask));\n        if (combined)\n            return combined;\n        if (!original && faction)\n            return lookup(composite(0, mask));\n    }\n    return original;\n}\n} // namespace SomFactionTags\n'
+          TAG_CHECKS = b'#ifdef NDEBUG\n#undef NDEBUG\n#endif\n#include "SomFactionTags.h"\n#include <array>\n#include <cassert>\n#include <string>\n\nusing namespace SomFactionTags;\nint main() {\n    assert(Crc::calculate("VluAlliedDisplay") == 0xeaa31855u);\n    std::array<std::uint8_t, 42> frame{};\n    auto put = [&](int index, unsigned bytes, Id value) {\n        for (unsigned i=0; i<bytes; ++i) frame[index+i] = static_cast<std::uint8_t>(value >> (8*i));\n    };\n    const Id player = 0x123456789012ull, ally = 0x444456789012ull;\n    put(0,2,2); put(2,4,0xeaa31855u); put(6,4,0x45554c56u);\n    put(10,2,1); put(12,2,36); put(14,8,player); put(22,8,ally);\n    put(30,4,0xfffffffeu); put(34,1,1); put(38,4,30000);\n    Display d;\n    Clock::time_point t{};\n    auto receive = [&]() { return d.receive(frame.data(),frame.size(),player,t); };\n    for (unsigned len=0; len<frame.size(); ++len) assert(!d.receive(frame.data(),len,player,t));\n    assert(!d.receive(nullptr,42,player,t));\n    assert(!d.receive(frame.data(),43,player,t));\n    assert(!d.receive(frame.data(),42,ally,t));\n    for (int byte : {0,2,6,10,12,14,35,36,37,41}) {\n        frame[byte]^=1;\n        assert(!receive());\n        frame[byte]^=1;\n    }\n    assert(receive() && !receive());\n    assert(d.lookup(player,ally,t)==1 && !d.lookup(ally,ally,t));\n    assert(!d.lookup(player,player,t));\n    assert(std::string(label(1))==" [Death Watch]" && std::string(label(2))==" [Black Sun]");\n    assert(std::string(label(3))==" [Death Watch] [Black Sun]" && !*label(0));\n    put(30,4,0xffffffffu); frame[34]=6;\n    assert(receive() && d.lookup(player,ally,t)==2);\n    put(30,4,1); frame[34]=11;\n    assert(receive() && d.lookup(player,ally,t)==3);\n    assert(d.lookup(player,ally,t+std::chrono::milliseconds(29999))==3);\n    assert(!d.lookup(player,ally,t+std::chrono::seconds(30)));\n    int window = 0, otherWindow = 0;\n    Id rendered = 0;\n    int count = 0;\n    auto show = [&](Id id) { rendered = id; ++count; };\n    d.focus(player, ally, show, t);\n    assert(count == 1 && rendered == ally);\n    d.examine(&window, ally);\n    d.focus(player, 0, show, t);\n    assert(count == 2 && rendered == ally && d.forActiveViewer(ally,t) == 3);\n    d.focus(player, ally, show, t);\n    assert(count == 3); // the selected and examined character is the same\n    d.focus(ally, 0, show, t);\n    d.focus(player, 0, show, t + std::chrono::seconds(30));\n    assert(count == 3 && !d.forActiveViewer(ally,t+std::chrono::seconds(30)));\n    d.examine(&otherWindow, player);\n    d.examine(&window, 0);\n    d.focus(player, 0, show, t);\n    assert(count == 3);\n    d.examine(&window, ally);\n    put(30,4,2); frame[34]=0;\n    assert(receive() && !d.lookup(player,ally,t));\n    d.focus(player, ally, show, t);\n    assert(count == 3 && !d.forActiveViewer(ally,t));\n    put(30,4,1); frame[34]=3;\n    assert(!receive() && !d.lookup(player,ally,t));\n    put(30,4,3); frame[34]=12; assert(!receive());\n    frame[34]=4; assert(receive() && !d.lookup(player,ally,t));\n    put(22,8,player); frame[34]=3;\n    assert(receive() && d.lookup(player,player,t)==3);\n    d.reset(); assert(!d.lookup(player,player,t));\n    for (unsigned flag : {12u, 16u, 255u}) {\n        frame[34]=static_cast<std::uint8_t>(flag);\n        assert(!receive());\n    }\n    frame[34]=1;\n    put(38,4,30001); assert(!receive());\n    put(38,4,0); assert(!receive());\n    put(38,4,30000);\n    put(30,4,0); assert(!receive());\n    put(30,4,1); assert(receive());\n    put(14,8,ally);\n    assert(d.receive(frame.data(),frame.size(),ally,t));\n    assert(!d.lookup(player,player,t) && d.lookup(ally,player,t)==1);\n    for (unsigned m=1;m<=3;++m) {\n        const auto suffix = std::to_string(m);\n        assert(composite(0,m)==Crc::calculate(("vlu_allied_0_"+suffix).c_str()));\n        assert(composite(Crc::calculate("unattackableimperial"),m)==Crc::calculate(("vlu_allied_1_"+suffix).c_str()));\n        assert(composite(Crc::calculate("rebel"),m)==Crc::calculate(("vlu_allied_2_"+suffix).c_str()));\n        assert(composite(123,m)==123);\n    }\n    const auto rebel = Crc::calculate("rebel");\n    const auto combined = composite(rebel, 3);\n    const auto neutral = composite(0, 3);\n    auto styles = [=](std::uint32_t key) { return key == rebel || key == combined || key == neutral ? key : 0u; };\n    assert(icon(rebel, 3, styles) == combined);\n    assert(icon(rebel, 1, styles) == rebel); // missing style retains GCW\n    assert(icon(rebel, 0, styles) == rebel);\n    assert(icon(123, 3, styles) == neutral); // unknown and no native style\n    assert(icon(0, 3, styles) == neutral);\n    assert(icon(0, 0, styles) == 0);\n    assert(composite(0,1)==0x3a8f189b && composite(0,2)==0x37cc3e42 && composite(0,3)==0x330d23f5);\n    assert(composite(0xdb4acc54,1)==0x3b57b41c && composite(0x16148850,2)==0x347d674c);\n}\n'
           apply(pathlib.Path('s'))
+          apply_tags(pathlib.Path('s'), TAG_HEADER, TAG_CHECKS)
+          apply_dump(pathlib.Path('s'), edit)
+          Path('display.sha256').write_bytes(''.join(
+              hashlib.sha256((Path('s')/name).read_bytes()).hexdigest() + '  ' + name + '\n'
+              for name in FILES + MACRO_FILES).encode('ascii'))
 
       - name: Build compiler helper
         shell: powershell
@@ -161,6 +414,7 @@ jobs:
               print(sha256(target.read_bytes()).hexdigest(), name)
           parser = root/'src/client/cuiGame/chat/CuiCommandTableParser.cpp'
           Path('test-files/parser.sha256').write_bytes(sha256(parser.read_bytes()).hexdigest().encode('ascii'))
+          shutil.copyfile('display.sha256', 'test-files/display.sha256')
           Path('test-files/NOTICE.txt').write_text(
               'Unsigned test binaries. No game data included.\n'
               'This software is based in part on the work of the Independent JPEG Group.\n',
