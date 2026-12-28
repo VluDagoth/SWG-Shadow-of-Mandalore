@@ -366,14 +366,365 @@ jobs:
                       CuiConsoleHelper::update(1.0f);
                       CHECK_EQ(f.strategy.lines.size(), static_cast<size_t>(1));
                       // dumpPausedCommands drops them''')
+          """Extend the optional 36-slot ground layout in the pinned 64-bit client."""
+          from pathlib import Path
+
+          HUD_DIR = "src/client/swgUserInterface/"
+          MAP_DIR = "src/shared/inputMap/"
+          TOOLBAR_FILES = (
+              HUD_DIR+"toolbar/SwgCuiToolbar.h",
+              HUD_DIR+"toolbar/SwgCuiToolbar.cpp",
+              HUD_DIR+"toolbar/SwgCuiToolbarHost.h",
+              HUD_DIR+"core/GroundHudToolbar.cpp",
+              MAP_DIR+"InputMap.h",
+              MAP_DIR+"InputMap.cpp",
+              MAP_DIR+"InputMap_Command.cpp",
+              HUD_DIR+"controls/CuiKeymap.cpp",
+              "tests/toolbar/toolbar_unit_test.cpp",
+              "tests/input/inputmap_unit_test.cpp",
+          )
+
+
+          def apply_toolbar(root, edit):
+              header, bar, host, ground, inputs, impl, commands, names, hud_test, map_test = (
+                  Path(root)/name for name in TOOLBAR_FILES)
+              edit(header, 'panes (tabs) of 24 slots', 'panes (tabs) of 24 or 36 slots')
+              edit(header, 'static const int DefaultItemCountPerPane = 24;',
+                   'static const int DefaultItemCountPerPane = 24;\n    static const int ThirdRowItemCount = 36;')
+              edit(header, 'ToolbarItemPaneVector *m_toolbarItemPanes;',
+                   'int m_layoutSlots;\n    ToolbarItemPaneVector *m_toolbarItemPanes;')
+              edit(bar, 'm_toolbarItemPanes(nullptr),', 'm_layoutSlots(DefaultItemCountPerPane),\n  m_toolbarItemPanes(nullptr),')
+              edit(bar, 'toolbarSlot00 .. 23:', 'toolbarSlot00 .. 35:')
+              edit(bar, 'cs_actionSlot[24]', 'cs_actionSlot[SwgCuiToolbar::ThirdRowItemCount]')
+              edit(bar, '"toolbarSlot23" };', '''"toolbarSlot23",
+                  "toolbarSlot24", "toolbarSlot25", "toolbarSlot26", "toolbarSlot27", "toolbarSlot28", "toolbarSlot29",
+                  "toolbarSlot30", "toolbarSlot31", "toolbarSlot32", "toolbarSlot33", "toolbarSlot34", "toolbarSlot35" };''')
+              edit(bar, 'i < 24; ++i)\n            if (id == cs_actionSlot[i])',
+                   'i < m_toolbar->m_layoutSlots; ++i)\n            if (id == cs_actionSlot[i])')
+              edit(bar, 'i < 24; ++i)\n        SwgCuiToolbarHost::addAction',
+                   'i < m_layoutSlots; ++i)\n        SwgCuiToolbarHost::addAction')
+              edit(bar, '                            // 34 actions in all', '')
+              edit(bar, '''    m_toolbarItemPanes = new ToolbarItemPaneVector(DefaultPaneCount, ToolbarItemPane(DefaultItemCountPerPane));
+
+              getCodeDataObject(TUIVolumePage, m_volumePage, "volumePage", false);''',
+                   '''    getCodeDataObject(TUIVolumePage, m_volumePage, "volumePage", false);
+              // Use the loaded layout. A collapsed or resized toolbar still owns all its slots.
+              if (!m_spaceScene)
+              {
+                  int slot = DefaultItemCountPerPane;
+                  while (slot < ThirdRowItemCount && getToolbarItemWidget(slot))
+                      ++slot;
+                  if (slot == ThirdRowItemCount)
+                      m_layoutSlots = ThirdRowItemCount;
+              }
+              m_toolbarItemPanes = new ToolbarItemPaneVector(DefaultPaneCount, ToolbarItemPane(m_layoutSlots));''')
+              edit(bar, 'if (slot < 0 || pane < 0)', 'if (slot < 0 || slot >= m_layoutSlots || pane < 0)')
+              edit(bar, 'i < count; ++i)\n        populateSlot(i);',
+                   'i < count && i < m_layoutSlots; ++i)\n        populateSlot(i);')
+              edit(bar, 'slot < items.size(); ++slot)\n    {', 'slot < items.size() && slot < static_cast<size_t>(m_layoutSlots); ++slot)\n    {')
+              edit(bar, 'if (!host.getKeyBindingString)\n', '''if (m_layoutSlots == ThirdRowItemCount && host.enableThirdToolbarRow)
+                  host.enableThirdToolbarRow();
+              if (!host.getKeyBindingString)
+          ''')
+              # With an older profile, read only the saved cells. A normal layout may
+              # retain a disabled row in storage, but never hand out its slots.
+              edit(bar, '    if (paneIndex != numPanes)\n        Warning("SwgCuiToolbar could not load',
+                   '''    for (ToolbarItemPane &items : *m_toolbarItemPanes)
+                  if (items.size() < static_cast<size_t>(m_layoutSlots))
+                      items.resize(m_layoutSlots);
+              if (paneIndex != numPanes)
+                  Warning("SwgCuiToolbar could not load''')
+              # Never erase the source when the destination is unavailable or identical.
+              edit(bar, '''                if (!dragged)
+                              return false;
+                          const CuiDragInfo copy(*dragged);''',
+                   '''                const int destPane = static_cast<int>(m_tabs->GetActiveTab());
+                          if (!dragged || !getToolbarItem(destPane, slot) ||
+                              (m_draggingPane == destPane && m_draggingSlot == slot))
+                              return false;
+                          const CuiDragInfo copy(*dragged);''')
+              # When replacing an entry, clear all fields left by its previous occupant.
+              edit(bar, '''            if (!it->cmd.empty())
+                          SwgCuiToolbarHost::settingsSaveData(owner, keyFor(cs_settingItemCmd, paneIndex, slot), it->cmd);
+                      if (!it->str.empty())
+                          SwgCuiToolbarHost::settingsSaveData(owner, keyFor(cs_settingItemStr, paneIndex, slot), it->str);
+                      if (it->objectId.isValid())
+                          SwgCuiToolbarHost::settingsSaveData(owner, keyFor(cs_settingItemId, paneIndex, slot), it->objectId.getValueString());''',
+                   '''            SwgCuiToolbarHost::settingsSaveData(owner, keyFor(cs_settingItemCmd, paneIndex, slot), it->cmd);
+                      SwgCuiToolbarHost::settingsSaveData(owner, keyFor(cs_settingItemStr, paneIndex, slot), it->str);
+                      SwgCuiToolbarHost::settingsSaveData(owner, keyFor(cs_settingItemId, paneIndex, slot),
+                          it->objectId.isValid() ? it->objectId.getValueString() : std::string());''')
+
+              edit(host, 'std::function<bool(const std::string &command, Unicode::String &binding)> getKeyBindingString;',
+                   '''std::function<void()> enableThirdToolbarRow;
+                  std::function<bool(const std::string &command, Unicode::String &binding)> getKeyBindingString;''')
+              edit(ground, '#include "InputScheme.h"', '#include "InputMap.h"\n#include "InputScheme.h"')
+              edit(ground, '    t.hasGameInputMap =', '''    t.enableThirdToolbarRow = []() {
+                  if (InputMap *const map = groundInputMap())
+                      map->enableThirdToolbarRow();
+              };
+              t.hasGameInputMap =''')
+              edit(inputs, '    uint32 getNumCommands() const;', '''    void enableThirdToolbarRow();
+              static int thirdToolbarColumn(const std::string &name);
+              uint32 getNumCommands() const;''')
+              edit(impl, 'InputMap::uint32 InputMap::getNumCommands() const', ROW_INPUT + '\nInputMap::uint32 InputMap::getNumCommands() const')
+              # Store the new built-ins with the custom map so its reader can resolve
+              # them before loading sparse bindings, including an intentionally empty row.
+              edit(commands, 'if (userDefinedOnly && !cmd->userDefined)',
+                   'if (userDefinedOnly && !cmd->userDefined && !InputMap::thirdToolbarColumn(cmd->name))')
+              edit(names, '    return StringId("cmd_ui_n",', '''    if (const int column = InputMap::thirdToolbarColumn(commandName))
+                  return Unicode::narrowToWide("Toolbar row 3, slot " + std::to_string(column));
+              return StringId("cmd_ui_n",''')
+              edit(names, '    return StringId("cmd_ui_d",', '''    if (const int column = InputMap::thirdToolbarColumn(commandName))
+                  return Unicode::narrowToWide("Use slot " + std::to_string(column) + " on the third toolbar row.");
+              return StringId("cmd_ui_d",''')
+
+
+              edit(hud_test, '    std::vector<std::string> g_wm;', ROW_HUD_TEST + '    std::vector<std::string> g_wm;')
+              edit(hud_test, '        testToolbar();', '        testToolbar();\n        testThirdToolbar();')
+              edit(map_test, 'static void testLoadStructure()', ROW_MAP_TEST + 'static void testLoadStructure()')
+              edit(map_test, '    RUN(testLoadStructure);', '    RUN(testThirdToolbarRow);\n    RUN(testLoadStructure);')
+
+
+          ROW_INPUT = r'''// The stock ground command table stops at CMD_uiToolbarSlot23. Create
+          // regular UI actions, never player macros. Keep saved rebindings and unbinds.
+          int InputMap::thirdToolbarColumn(const std::string &name)
+          {
+              static const char prefix[] = "CMD_uiToolbarSlot";
+              const size_t n = sizeof(prefix) - 1;
+              if (name.size() != n + 2 || name.compare(0, n, prefix) != 0 ||
+                  name[n] < '2' || name[n] > '3' || name[n+1] < '0' || name[n+1] > '9')
+                  return 0;
+              const int slot = (name[n] - '0') * 10 + name[n+1] - '0';
+              return slot >= 24 && slot < 36 ? slot - 23 : 0;
+          }
+
+          void InputMap::enableThirdToolbarRow()
+          {
+              if (!m_ownsCmds || !m_defaultSparseMap ||
+                  SWG_STRICMP(m_commandFilename.c_str(), "input/groundinputmap_cmds.iff") != 0)
+                  return;
+              // The shipped ground presets use DIK_LCONTROL/DIK_RCONTROL and
+              // DIK_LMENU/DIK_RMENU. Read their actual shift masks from the profile.
+              uint32 control = 0, alt = 0;
+              for (uint32 i = 0; i < m_shifts->numberOfKeys; ++i)
+              {
+                  const Shifts::Button &modifier = m_shifts->key[i];
+                  if (modifier.button == 0x1d || modifier.button == 0x9d)
+                      control = modifier.bits;
+                  if (modifier.button == 0x38 || modifier.button == 0xb8)
+                      alt = modifier.bits;
+              }
+              const size_t initialCount = m_cmds->size();
+              for (int col = 0; col < 12; ++col)
+              {
+                  const std::string suffix = std::to_string(24 + col);
+                  const std::string name = "CMD_uiToolbarSlot" + suffix;
+                  if (findCommandByName(name.c_str(), true))
+                      continue;
+                  const std::string original = (col < 10 ? "CMD_uiToolbarSlot0" : "CMD_uiToolbarSlot") + std::to_string(col);
+                  const Command *const source = findCommandByName(original.c_str(), true);
+                  if (!source || source->userDefined || !(source->types & Command::T_BUTTON))
+                      continue;
+                  Command *const action = new Command;
+                  action->name = name;
+                  action->category = source->category;
+                  action->types = source->types;
+                  action->pressEvent = Command::EventData(source->pressEvent.message, source->pressEvent.value,
+                                                          "/ui action toolbarSlot" + suffix);
+                  m_cmds->push_back(action);
+                  if (!control || !alt || (control & alt))
+                      continue;
+                  for (uint32 i = 0; i < m_defaultSparseMap->numberOfKeys; ++i)
+                  {
+                      const SparseMap::Button &key = m_defaultSparseMap->key[i];
+                      if (key.cmd != source || key.id < 0 || key.id >= MAX_KEYS)
+                          continue;
+                      // Only inspect the exact modifier layer. getCommandByBinding
+                      // otherwise reports the unmodified key for a missing layer.
+                      const BindInfo binding(control | alt, IT_Key, key.id);
+                      const SparseMap *layer = m_firstSparseMap;
+                      while (layer && layer->shiftState != binding.shiftState)
+                          layer = layer->next;
+                      if (!layer || !layer->getCommandByBinding(binding))
+                          addBinding(binding, action);
+                      break;
+                  }
+              }
+              // The controls list and rebinding copies expect sorted command names.
+              if (m_cmds->size() != initialCount)
+                  StlportSort::sort(&(*m_cmds)[0], &(*m_cmds)[0] + m_cmds->size(), CommandComparator());
+          }
+          '''
+
+          ROW_MAP_TEST = r'''static void testThirdToolbarRow()
+          {
+              // An existing row, plus an occupied Ctrl+Alt key. Its binding must survive.
+              const char *const file = "input/groundinputmap_cmds.iff";
+              const CmdSpec a = {"CMD_uiToolbarSlot00", "ui", BUTTON, false, false, {324, 0.0f, "/ui action toolbarSlot00"}, {0, 0, ""}, {0, 0, ""}, {0, 0, ""}};
+              const CmdSpec b = {"CMD_uiToolbarSlot11", "ui", BUTTON, false, false, {324, 0.0f, "/ui action toolbarSlot11"}, {0, 0, ""}, {0, 0, ""}, {0, 0, ""}};
+              const CmdSpec c = {"CMD_bound", "ui", BUTTON, false, false, {500, 0.0f, "/wave"}, {0, 0, ""}, {0, 0, ""}, {0, 0, ""}};
+              const std::vector<ShiftSpec> shifts = {{29, 2, ""}, {56, 1, ""}};
+              std::vector<MapSpec> maps(2);
+              maps[0].keys = {{59, a.name}, {88, b.name}};
+              maps[1].shiftState = 3;
+              maps[1].keys = {{88, c.name}};
+              install({a,b,c}, shifts, maps);
+              g_files[file] = makeCommandFile({a,b,c});
+              g_files["row.iff"] = makeInputMap("0006", file, shifts, maps);
+              MessageQueue mq;
+              InputMap map("row.iff", nullptr, &mq);
+              CHECK(!map.findCommandByName("CMD_uiToolbarSlot24"));
+              map.enableThirdToolbarRow();
+              map.enableThirdToolbarRow();
+              CHECK_EQ(map.getNumCommands(), 5u);
+              CHECK_EQ(InputMap::thirdToolbarColumn("CMD_uiToolbarSlot35"), 12);
+              CHECK(!InputMap::thirdToolbarColumn("CMD_uiToolbarSlot36"));
+              CHECK(!InputMap::thirdToolbarColumn("CMD_uiToolbarSlot2X"));
+              typedef InputMap::BindInfo BindKey;
+              const BindKey first(3, InputMap::IT_Key, 59);
+              const BindKey last(3, InputMap::IT_Key, 88);
+              const InputMap::Command *extra = map.findCommandByName("CMD_uiToolbarSlot24");
+              CHECK(extra && !extra->userDefined && extra->category == "ui");
+              CHECK(extra && map.getCommandByBinding(first) == extra);
+              CHECK(map.getCommandByBinding(last) == map.findCommandByName(c.name));
+              CHECK(map.getCommandByBinding(BindKey(0, InputMap::IT_Key, 59)) == map.findCommandByName(a.name));
+              feed(map, IOET_KeyDown, 0, 29);
+              feed(map, IOET_KeyDown, 0, 56);
+              feed(map, IOET_KeyDown, 0, 59);
+              feed(map, IOET_KeyUp, 0, 59);
+              feed(map, IOET_KeyUp, 0, 56);
+              feed(map, IOET_KeyUp, 0, 29);
+              CHECK(is(drain(mq), {{324, 0.0f, "/ui action toolbarSlot24"}}));
+              if (!extra) return;
+              InputMap *edits = map.getRebindingMap();
+              edits->removeBindings(extra);
+              const BindKey rebound(3, InputMap::IT_Key, 60);
+              CHECK(edits->addBinding(rebound, edits->findCommandByName("CMD_uiToolbarSlot35")));
+              CHECK(map.getCommandByBinding(first) == extra);
+              map.applyRebindingMapChanges(*edits);
+              delete edits;
+              map.write(g_files["rebound.iff"]);
+              InputMap saved("row.iff", "rebound.iff", &mq);
+              saved.enableThirdToolbarRow();
+              CHECK(!saved.getCommandByBinding(first));
+              CHECK(saved.getCommandByBinding(last) == saved.findCommandByName(c.name));
+              CHECK(saved.getCommandByBinding(rebound) && saved.getCommandByBinding(rebound) == saved.findCommandByName("CMD_uiToolbarSlot35"));
+              InputMap other("input/test_map.iff", nullptr, &mq);
+              other.enableThirdToolbarRow();
+              CHECK(!other.findCommandByName("CMD_uiToolbarSlot24"));
+          }
+
+          '''
+
+          ROW_HUD_TEST = r'''    // Start from the ordinary profile saved in testToolbar. Include the
+              // non-interactive separators used by the launcher's actual layout.
+              void testThirdToolbar()
+              {
+                  std::string expanded = cs_toolbarPage;
+                  std::string row;
+                  for (int slot = 24; slot < 36; ++slot)
+                  {
+                      if (slot == 28 || slot == 32)
+                          row += "<Image Name='sep' GetsInput='false'/>";
+                      row += "<Page Name='" + std::to_string(slot) + "' Size='24,24'/>";
+                  }
+                  expanded.insert(expanded.find("</VolumePage>"), row);
+                  std::printf("-- SwgCuiToolbar third row\n");
+                  std::set<std::string> actions;
+                  SwgCuiToolbarHost::services().addAction = [&actions](const std::string &id, SwgCuiToolbarHost::Action *, bool) {
+                      actions.insert(id);
+                  };
+                  int bindings = 0;
+                  SwgCuiToolbarHost::services().enableThirdToolbarRow = [&bindings] { ++bindings; };
+                  auto openBar = [&actions](const std::string &layout) {
+                      actions.clear();
+                      UIPage *const page = load(layout.c_str(), "tb");
+                      if (!page)
+                          std::abort();
+                      attachTabData(page);
+                      SwgCuiToolbar *const bar = new SwgCuiToolbar(*page, false);
+                      bar->fetch();
+                      bar->activate();
+                      bar->loadSettings();
+                      bar->switchToPane(0);
+                      return bar;
+                  };
+                  auto closeBar = [](SwgCuiToolbar *bar) {
+                      bar->saveSettings();
+                      CuiMediator::updateAll(0.0f);
+                      bar->release();
+                      CuiMediator::garbageCollect(true);
+                  };
+                  SwgCuiToolbar *bar = openBar(expanded);
+                  CHECK(bindings > 0);
+                  CHECK(bar->getToolbarItem(0, 7) && bar->getToolbarItem(0, 7)->str == "/dance");
+                  CHECK(!bar->getToolbarItem(0, 36));
+                  for (int slot = 24; slot < 36; ++slot)
+                  {
+                      CHECK(actions.count("toolbarSlot" + std::to_string(slot)) == 1);
+                      CHECK(bar->getToolbarItem(0, slot) != nullptr);
+                      CuiDragInfo item;
+                      item.type = CuiDragInfoTypes::CDIT_command;
+                      item.str = "/wave " + std::to_string(slot);
+                      bar->setToolbarItem(0, slot, item);
+                      UIWidget *const widget = bar->getToolbarItemWidget(slot);
+                      CHECK(widget && bar->discoverToolbarSlot(widget) == slot);
+                      if (!widget) continue;
+                      UIMessage click;
+                      click.Type = UIMessage::LeftMouseDown;
+                      const size_t before = g_performed.size();
+                      bar->OnMessage(widget, click);
+                      click.Type = UIMessage::LeftMouseUp;
+                      bar->OnMessage(widget, click);
+                      CHECK(g_performed.size() == before + 1 && g_performed.back() == item.str);
+                      CHECK(bar->getAction()->performAction("toolbarSlot" + std::to_string(slot), Unicode::String()));
+                      CHECK(g_performed.size() == before + 2 && g_performed.back() == item.str);
+                  }
+                  CHECK(!bar->getAction()->performAction("toolbarSlot36", Unicode::String()));
+                  // Move the last command to an empty first-row slot, then return it.
+                  auto moveItem = [bar](int from, int to) {
+                      UIMessage drag;
+                      drag.Type = UIMessage::DragStart;
+                      drag.DragSource = bar->getToolbarItemWidget(from);
+                      bar->OnMessage(drag.DragSource, drag);
+                      drag.Type = UIMessage::DragEnd;
+                      bar->OnMessage(bar->getToolbarItemWidget(to), drag);
+                  };
+                  moveItem(35, 8);
+                  CHECK(bar->getToolbarItem(0, 8)->str == "/wave 35");
+                  CHECK(!bar->performToolbarAction(35));
+                  moveItem(8, 35);
+                  CHECK(!bar->performToolbarAction(8));
+                  CHECK(bar->getToolbarItem(0, 35) && bar->getToolbarItem(0, 35)->str == "/wave 35");
+                  bar->switchToPane(1);
+                  CHECK(!bar->performToolbarAction(35));
+                  closeBar(bar);
+                  bindings = 0;
+                  bar = openBar(cs_toolbarPage);
+                  CHECK(actions.count("toolbarSlot23") == 1 && !actions.count("toolbarSlot24"));
+                  CHECK(!bindings && !bar->getAction()->performAction("toolbarSlot24", Unicode::String()));
+                  CHECK(!bar->performToolbarAction(35));
+                  closeBar(bar);
+                  bar = openBar(expanded);
+                  CHECK(bar->getToolbarItem(0, 24) && bar->getToolbarItem(0, 24)->str == "/wave 24");
+                  CHECK(bar->getToolbarItem(0, 35) && bar->getToolbarItem(0, 35)->str == "/wave 35");
+                  CHECK(bar->getToolbarItem(1, 0) && bar->getToolbarItem(1, 0)->str == "/attack");
+                  closeBar(bar);
+                  SwgCuiToolbarHost::services().addAction = nullptr;
+                  SwgCuiToolbarHost::services().enableThirdToolbarRow = nullptr;
+              }
+
+          '''
           TAG_HEADER = b'#pragma once\n\n// Presentation only. Entries come from Core\'s viewer-specific VluAlliedDisplayMessage.\n// Both dispatch and HUD rendering use the client game loop.\n#include "Crc.h"\n#include <chrono>\n#include <cstddef>\n#include <cstdint>\n#include <map>\n\nnamespace SomFactionTags {\nusing Clock = std::chrono::steady_clock;\nusing Id = std::uint64_t;\n\ninline Id little(const std::uint8_t *p, unsigned count) {\n    Id result = 0;\n    for (unsigned i = 0; i != count; ++i)\n        result |= Id(p[i]) << (8 * i);\n    return result;\n}\n\nclass Display {\n    struct Entry {\n        std::uint32_t revision;\n        unsigned memberships;\n        Clock::time_point expires;\n    };\n    std::map<Id, Entry> entries;\n    Id viewer = 0;\n    // More than one Examine window may be open. Keys identify the window,\n    // never a game object, and are never dereferenced.\n    std::map<const void *, Id> windows;\npublic:\n    void reset() {\n        entries.clear();\n        windows.clear();\n        viewer = 0;\n    }\n\n    bool receive(const std::uint8_t *p, std::size_t length, Id local, Clock::time_point now = Clock::now()) {\n        // The envelope includes the six-byte network header and a 36-byte VLUE body.\n        if (!p || length != 42 || little(p, 2) != 2 || little(p + 2, 4) != 0xeaa31855u ||\n            little(p + 6, 4) != 0x45554c56u || little(p + 10, 2) != 1 || little(p + 12, 2) != 36)\n            return false;\n        const Id owner = little(p + 14, 8), target = little(p + 22, 8);\n        const auto sequence = static_cast<std::uint32_t>(little(p + 30, 4));\n        const auto lease = little(p + 38, 4);\n        // Bits 2 and 3 describe radar disguises. They never grant affiliations.\n        if (!owner || owner != local || !target || !sequence || p[34] >= 12 ||\n            little(p + 35, 3) || !lease || lease > 30000)\n            return false;\n        if (viewer != owner) {\n            reset();\n            viewer = owner;\n        }\n        const auto old = entries.find(target);\n        if (old != entries.end()) {\n            const std::uint32_t distance = sequence - old->second.revision;\n            if (!distance || distance >= 0x80000000u)\n                return false;\n        } else if (entries.size() >= 4096) {\n            for (auto it = entries.begin(); it != entries.end(); ) {\n                if (it->second.expires <= now)\n                    it = entries.erase(it);\n                else\n                    ++it;\n            }\n            if (entries.size() >= 4096)\n                return false;\n        }\n        // Remember explicit zeroes too, so a delayed packet cannot undo a leave.\n        entries[target] = {sequence, p[34] & 3u, now + std::chrono::milliseconds(lease)};\n        return true;\n    }\n\n    void examine(const void *window, Id target) {\n        if (target)\n            windows[window] = target;\n        else\n            windows.erase(window);\n    }\n\n    unsigned forActiveViewer(Id target, Clock::time_point now = Clock::now()) const {\n        return lookup(viewer, target, now);\n    }\n\n    template<typename Show>\n    void focus(Id local, Id selected, Show show, Clock::time_point now = Clock::now()) const {\n        if (!local || local != viewer)\n            return;\n        if (selected != local && lookup(local, selected, now))\n            show(selected);\n        for (const auto &pair : windows) {\n            const Id target = pair.second;\n            if (target != local && target != selected && lookup(local, target, now))\n                show(target);\n        }\n    }\n\n    unsigned lookup(Id local, Id target, Clock::time_point now = Clock::now()) const {\n        if (!local || local != viewer)\n            return 0;\n        const auto it = entries.find(target);\n        return it != entries.end() && it->second.expires > now ? it->second.memberships : 0;\n    }\n};\n\ninline Display &display() {\n    static Display instance;\n    return instance;\n}\n\ninline const char *label(unsigned mask) {\n    switch (mask) {\n        case 1: return " [Death Watch]";\n        case 2: return " [Black Sun]";\n        case 3: return " [Death Watch] [Black Sun]";\n        default: return "";\n    }\n}\n\n// The live UI atlas includes neutral, Imperial and Rebel versions of all three badges.\ninline std::uint32_t composite(std::uint32_t existing, unsigned mask) {\n    if (!mask || mask > 3)\n        return existing;\n    unsigned base = 0;\n    if (existing == Crc::calculate("imperial") || existing == Crc::calculate("unattackableimperial"))\n        base = 1;\n    else if (existing == Crc::calculate("rebel") || existing == Crc::calculate("unattackablerebel"))\n        base = 2;\n    else if (existing)\n        return existing;\n    static const std::uint32_t icons[][3] = {\n        {Crc::calculate("vlu_allied_0_1"), Crc::calculate("vlu_allied_0_2"), Crc::calculate("vlu_allied_0_3")},\n        {Crc::calculate("vlu_allied_1_1"), Crc::calculate("vlu_allied_1_2"), Crc::calculate("vlu_allied_1_3")},\n        {Crc::calculate("vlu_allied_2_1"), Crc::calculate("vlu_allied_2_2"), Crc::calculate("vlu_allied_2_3")}\n    };\n    return icons[base][mask - 1];\n}\n\n// Use the same lookup for selected, examined and ordinary overhead names.\n// An unknown PvP value without a style must not suppress the independent icon.\ntemplate<typename Lookup>\ninline auto icon(std::uint32_t faction, unsigned mask, Lookup lookup) {\n    const auto original = lookup(faction);\n    if (mask && mask <= 3) {\n        const auto combined = lookup(composite(faction, mask));\n        if (combined)\n            return combined;\n        if (!original && faction)\n            return lookup(composite(0, mask));\n    }\n    return original;\n}\n} // namespace SomFactionTags\n'
           TAG_CHECKS = b'#ifdef NDEBUG\n#undef NDEBUG\n#endif\n#include "SomFactionTags.h"\n#include <array>\n#include <cassert>\n#include <string>\n\nusing namespace SomFactionTags;\nint main() {\n    assert(Crc::calculate("VluAlliedDisplay") == 0xeaa31855u);\n    std::array<std::uint8_t, 42> frame{};\n    auto put = [&](int index, unsigned bytes, Id value) {\n        for (unsigned i=0; i<bytes; ++i) frame[index+i] = static_cast<std::uint8_t>(value >> (8*i));\n    };\n    const Id player = 0x123456789012ull, ally = 0x444456789012ull;\n    put(0,2,2); put(2,4,0xeaa31855u); put(6,4,0x45554c56u);\n    put(10,2,1); put(12,2,36); put(14,8,player); put(22,8,ally);\n    put(30,4,0xfffffffeu); put(34,1,1); put(38,4,30000);\n    Display d;\n    Clock::time_point t{};\n    auto receive = [&]() { return d.receive(frame.data(),frame.size(),player,t); };\n    for (unsigned len=0; len<frame.size(); ++len) assert(!d.receive(frame.data(),len,player,t));\n    assert(!d.receive(nullptr,42,player,t));\n    assert(!d.receive(frame.data(),43,player,t));\n    assert(!d.receive(frame.data(),42,ally,t));\n    for (int byte : {0,2,6,10,12,14,35,36,37,41}) {\n        frame[byte]^=1;\n        assert(!receive());\n        frame[byte]^=1;\n    }\n    assert(receive() && !receive());\n    assert(d.lookup(player,ally,t)==1 && !d.lookup(ally,ally,t));\n    assert(!d.lookup(player,player,t));\n    assert(std::string(label(1))==" [Death Watch]" && std::string(label(2))==" [Black Sun]");\n    assert(std::string(label(3))==" [Death Watch] [Black Sun]" && !*label(0));\n    put(30,4,0xffffffffu); frame[34]=6;\n    assert(receive() && d.lookup(player,ally,t)==2);\n    put(30,4,1); frame[34]=11;\n    assert(receive() && d.lookup(player,ally,t)==3);\n    assert(d.lookup(player,ally,t+std::chrono::milliseconds(29999))==3);\n    assert(!d.lookup(player,ally,t+std::chrono::seconds(30)));\n    int window = 0, otherWindow = 0;\n    Id rendered = 0;\n    int count = 0;\n    auto show = [&](Id id) { rendered = id; ++count; };\n    d.focus(player, ally, show, t);\n    assert(count == 1 && rendered == ally);\n    d.examine(&window, ally);\n    d.focus(player, 0, show, t);\n    assert(count == 2 && rendered == ally && d.forActiveViewer(ally,t) == 3);\n    d.focus(player, ally, show, t);\n    assert(count == 3); // the selected and examined character is the same\n    d.focus(ally, 0, show, t);\n    d.focus(player, 0, show, t + std::chrono::seconds(30));\n    assert(count == 3 && !d.forActiveViewer(ally,t+std::chrono::seconds(30)));\n    d.examine(&otherWindow, player);\n    d.examine(&window, 0);\n    d.focus(player, 0, show, t);\n    assert(count == 3);\n    d.examine(&window, ally);\n    put(30,4,2); frame[34]=0;\n    assert(receive() && !d.lookup(player,ally,t));\n    d.focus(player, ally, show, t);\n    assert(count == 3 && !d.forActiveViewer(ally,t));\n    put(30,4,1); frame[34]=3;\n    assert(!receive() && !d.lookup(player,ally,t));\n    put(30,4,3); frame[34]=12; assert(!receive());\n    frame[34]=4; assert(receive() && !d.lookup(player,ally,t));\n    put(22,8,player); frame[34]=3;\n    assert(receive() && d.lookup(player,player,t)==3);\n    d.reset(); assert(!d.lookup(player,player,t));\n    for (unsigned flag : {12u, 16u, 255u}) {\n        frame[34]=static_cast<std::uint8_t>(flag);\n        assert(!receive());\n    }\n    frame[34]=1;\n    put(38,4,30001); assert(!receive());\n    put(38,4,0); assert(!receive());\n    put(38,4,30000);\n    put(30,4,0); assert(!receive());\n    put(30,4,1); assert(receive());\n    put(14,8,ally);\n    assert(d.receive(frame.data(),frame.size(),ally,t));\n    assert(!d.lookup(player,player,t) && d.lookup(ally,player,t)==1);\n    for (unsigned m=1;m<=3;++m) {\n        const auto suffix = std::to_string(m);\n        assert(composite(0,m)==Crc::calculate(("vlu_allied_0_"+suffix).c_str()));\n        assert(composite(Crc::calculate("unattackableimperial"),m)==Crc::calculate(("vlu_allied_1_"+suffix).c_str()));\n        assert(composite(Crc::calculate("rebel"),m)==Crc::calculate(("vlu_allied_2_"+suffix).c_str()));\n        assert(composite(123,m)==123);\n    }\n    const auto rebel = Crc::calculate("rebel");\n    const auto combined = composite(rebel, 3);\n    const auto neutral = composite(0, 3);\n    auto styles = [=](std::uint32_t key) { return key == rebel || key == combined || key == neutral ? key : 0u; };\n    assert(icon(rebel, 3, styles) == combined);\n    assert(icon(rebel, 1, styles) == rebel); // missing style retains GCW\n    assert(icon(rebel, 0, styles) == rebel);\n    assert(icon(123, 3, styles) == neutral); // unknown and no native style\n    assert(icon(0, 3, styles) == neutral);\n    assert(icon(0, 0, styles) == 0);\n    assert(composite(0,1)==0x3a8f189b && composite(0,2)==0x37cc3e42 && composite(0,3)==0x330d23f5);\n    assert(composite(0xdb4acc54,1)==0x3b57b41c && composite(0x16148850,2)==0x347d674c);\n}\n'
           apply(pathlib.Path('s'))
           apply_tags(pathlib.Path('s'), TAG_HEADER, TAG_CHECKS)
           apply_dump(pathlib.Path('s'), edit)
+          apply_toolbar(pathlib.Path('s'), edit)
           Path('display.sha256').write_bytes(''.join(
               hashlib.sha256((Path('s')/name).read_bytes()).hexdigest() + '  ' + name + '\n'
-              for name in FILES + MACRO_FILES).encode('ascii'))
+              for name in FILES + MACRO_FILES + TOOLBAR_FILES).encode('ascii'))
 
       - name: Build compiler helper
         shell: powershell
