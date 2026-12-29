@@ -19,8 +19,8 @@ jobs:
     env:
       DRAFT_ID: '480153260'
       DRAFT_TAG: som-launcher-2026.12.13.1-staging
-      KIT_ID: '960818044'
-      KIT_SHA256: 15ac15a5ef4017ce3569956508f380db43351c84f15c169d58e4213a7f0eaa38
+      KIT_ID: '967663976'
+      KIT_SHA256: a1bf2e73cb816549b6d0d2585a9de09121c70aaec2f4a34da804a83c17f8c303
     steps:
       - name: Verify draft and pinned installer inputs
         env:
@@ -60,7 +60,7 @@ jobs:
           if p.returncode:
               pathlib.Path('failure.txt').write_bytes(p.stdout[-24000:])
               raise SystemExit('Packaging failed')
-          exe = pathlib.Path('kit/artifacts/msi-som-release-r1/SWG_SOM_launcher_20261228_r1.exe')
+          exe = pathlib.Path('kit/artifacts/msi-som-release-r1/SWG_SOM_launcher_20261229_r1.exe')
           if not 0 < exe.stat().st_size < 128 * 1024**2:
               raise SystemExit('Unexpected installer size')
           exe.rename('SoM-x64-unsigned-' + os.environ['GITHUB_RUN_ID'] + '.exe')
